@@ -1,0 +1,155 @@
+{
+  "version": 1,
+  "profile": {
+    "id": "student-1",
+    "fullName": "Aditya SharmaAditya K. Sharma",
+    "email": "aditya.sharma@example.edu",
+    "college": "National Institute of Technology",
+    "degree": "B.Tech",
+    "department": "Computer Science and Engineering",
+    "academicYear": "Final Year",
+    "graduationYear": 2026,
+    "targetCareerPath": "Technical / Software Engineering",
+    "targetRole": "Software Development Engineer (SDE)",
+    "targetPlacementDate": "6 Months",
+    "dailyTargetMinutes": 120,
+    "weeklyTargetMinutes": 600
+  },
+  "careerGoal": {
+    "roleId": "software-development-engineer-sde-",
+    "roleName": "Software Development Engineer (SDE)",
+    "careerPath": "Technical / Software Engineering",
+    "targetDate": "6 Months",
+    "companyType": "Product Company",
+    "createdAt": "2026-09-01T00:00:00.000Z",
+    "updatedAt": "2026-11-26T21:49:22.763Z"
+  },
+  "onboardingProfile": {
+    "version": 1,
+    "personal": {
+      "fullName": "Aditya SharmaAditya K. Sharma",
+      "email": "aditya.sharma@example.edu",
+      "college": "National Institute of Technology",
+      "degree": "B.Tech",
+      "branch": "Computer Science and Engineering",
+      "graduationYear": 2026
+    },
+    "careerGoal": {
+      "careerPath": "Technical / Software Engineering",
+      "targetRole": "Software Development Engineer (SDE)",
+      "placementTimeline": "6 Months",
+      "companyType": "Product Company"
+    },
+    "preparation": {
+      "programming": "Intermediate",
+      "dsa": "Developing",
+      "coreCS": "Intermediate",
+      "development": "Intermediate",
+      "projects": "Developing",
+      "aptitude": "Intermediate",
+      "communication": "Intermediate",
+      "resume": "Developing",
+      "interview": "Beginner"
+    },
+    "createdAt": "2026-09-01T00:00:00.000Z",
+    "updatedAt": "2026-11-26T21:49:22.762Z"
+  },
+  "roadmap": {
+    "templateId": "software-engineer",
+    "roleId": "swe",
+    "roleName": "Software Development Engineer (SDE)",
+    "completedNodeIds": [
+      "se-found-prog"
+    ],
+    "inProgressNodeIds": [
+      "se-found-vars"
+    ],
+    "startedAt": {
+      "se-found-prog": "2026-10-01T00:00:00.000Z",
+      "se-found-vars": "2026-10-03T00:00:00.000Z"
+    },
+    "completedAt": {
+      "se-found-prog": "2026-10-01T00:00:00.000Z"
+    }
+  },
+  "tasks": [
+    {
+      "id": "task-1",
+      "title": "Solve 20 Dynamic Programming problems on LeetCode",
+      "category": "DSA & Problem Solving",
+      "priority": "high",
+      "status": "in-progress",
+      "dueDate": "2026-10-15",
+      "estimatedMinutes": 180,
+      "roadmapNodeId": "se-found-prog",
+      "createdAt": "2026-10-01T00:00:00.000Z",
+      "updatedAt": "2026-10-01T00:00:00.000Z"
+    },
+    {
+      "id": "task-2",
+      "title": "Revise Operating System Process Synchronization Notes",
+      "category": "Core CS",
+      "priority": "medium",
+      "status": "completed",
+      "dueDate": "2026-10-05",
+      "estimatedMinutes": 60,
+      "completedAt": "2026-10-04T00:00:00.000Z",
+      "createdAt": "2026-10-01T00:00:00.000Z",
+      "updatedAt": "2026-10-04T00:00:00.000Z"
+    }
+  ],
+  "skills": [
+    {
+      "skillId": "skill-prog-fund",
+      "currentLevel": 3,
+      "lastAssessedAt": "2026-10-05T00:00:00.000Z"
+    },
+    {
+      "skillId": "skill-dsa-core",
+      "currentLevel": 2,
+      "lastAssessedAt": "2026-10-05T00:00:00.000Z"
+    },
+    {
+      "skillId": "skill-os",
+      "currentLevel": 3,
+      "lastAssessedAt": "2026-10-06T00:00:00.000Z"
+    }
+  ],
+  "activityHistory": [
+    {
+      "id": "act-1",
+      "type": "roadmap_node_completed",
+      "title": "Completed Roadmap Node: Arrays & Vectors",
+      "timestamp": "2026-10-01T10:00:00.000Z"
+    },
+    {
+      "id": "act-2",
+      "type": "task_completed",
+      "title": "Completed Task: Revise OS Process Synchronization",
+      "timestamp": "2026-10-04T12:00:00.000Z"
+    },
+    {
+      "id": "act-3",
+      "type": "achievement_earned",
+      "title": "Achievement Earned: First Step",
+      "timestamp": "2026-10-01T10:00:00.000Z"
+    }
+  ],
+  "progressSnapshots": [],
+  "achievements": [
+    {
+      "achievementId": "first_step",
+      "earnedAt": "2026-10-01T10:00:00.000Z"
+    },
+    {
+      "achievementId": "first_task",
+      "earnedAt": "2026-10-04T12:00:00.000Z"
+    }
+  ],
+  "preferences": {
+    "theme": "light",
+    "emailReminders": false,
+    "weeklyDigest": false
+  },
+  "updatedAt": "2026-11-26T21:49:22.763Z"
+}

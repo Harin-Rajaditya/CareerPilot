@@ -1,0 +1,111 @@
+# UI Registry
+
+Living document. Update after every component is built.
+
+## How to use
+
+Before building a component:
+
+1. Check whether a similar component exists here.
+2. If yes, follow the existing classes and interaction pattern.
+3. If no, build it using `ui-rules.md` and `ui-tokens.md`.
+4. Add the new component here immediately after it is accepted.
+
+## Implemented Components
+
+### Shared UI Primitives (`components/ui/`)
+- `Button` (`components/ui/Button.tsx`): Semantic button with primary, secondary, outline, ghost, and danger variants.
+- `Badge` (`components/ui/Badge.tsx`): Status badge with accent, success, warning, error, info, outline, and secondary variants.
+- `Card`, `CardHeader`, `CardTitle`, `CardDescription`, `CardContent` (`components/ui/Card.tsx`): 16px radius surface cards with subtle border and shadow.
+- `FormField` (`components/ui/FormField.tsx`): Accessible input with label, focus ring, and inline validation error text.
+- `SelectField` (`components/ui/SelectField.tsx`): Custom select dropdown with chevron, label, and error state.
+- `ProgressBar` (`components/ui/ProgressBar.tsx`): Semantic progress bar with size options and animated fill.
+
+### Layout (`components/layout/`)
+- `Navbar` (`components/layout/Navbar.tsx`): Responsive top navigation with brand mark, primary nav links (Dashboard, Roadmap, Tasks, Skills, Readiness, Progress, Profile), active states, and mobile hamburger drawer.
+- `Footer` (`components/layout/Footer.tsx`): Product footer with problem attribution, roadmap.sh resource link, and navigation.
+
+### Homepage (`components/homepage/`)
+- `HeroSection` (`components/homepage/HeroSection.tsx`): Value headline, supporting statements, dual CTA, and high-fidelity mock preview card.
+- `ProductValueSection` (`components/homepage/ProductValueSection.tsx`): 4 value pillars (Roadmap, Tasks, Skill Gaps, Readiness).
+- `RoadmapPreviewSection` (`components/homepage/RoadmapPreviewSection.tsx`): 6-stage placement roadmap preview with completion status and hours.
+- `ReadinessPreviewSection` (`components/homepage/ReadinessPreviewSection.tsx`): Readiness score gauge preview with breakdown and recommendations.
+- `FinalCtaSection` (`components/homepage/FinalCtaSection.tsx`): Bottom call-to-action banner for onboarding.
+
+### Onboarding (`components/onboarding/`)
+- `OnboardingWizard` (`components/onboarding/OnboardingWizard.tsx`): Multi-step setup wizard with LocalStorage persistence and validation.
+- `StepIndicator` (`components/onboarding/StepIndicator.tsx`): 3-step progress indicator with checkmarks and active badge.
+- `PreparationRating` (`components/onboarding/PreparationRating.tsx`): 9-category segmented level picker for student self-assessment.
+
+### Roadmap (`components/roadmap/`)
+- `RoadmapHeader` (`components/roadmap/RoadmapHeader.tsx`): Role header, target timeline, and overall completion statistics.
+- `RoadmapStage` (`components/roadmap/RoadmapStage.tsx`): Collapsible stage card with progress bar, hours, and node grid.
+- `RoadmapNode` (`components/roadmap/RoadmapNode.tsx`): Milestone node card displaying status (completed/available/in-progress/locked), prerequisites, and effort.
+- `RoadmapConnector` (`components/roadmap/RoadmapConnector.tsx`): Visual connector between sequential roadmap stages.
+- `RoadmapFilters` (`components/roadmap/RoadmapFilters.tsx`): Filter controls by node status and category.
+- `NodeDetailDrawer` (`components/roadmap/NodeDetailDrawer.tsx`): Slide-over drawer with topics, external resources, completion controls, and related skills/tasks.
+- `ResourceLink` (`components/roadmap/ResourceLink.tsx`): Formatted resource anchor for documentation and coding practice.
+- `RoadmapEmptyState` (`components/roadmap/RoadmapEmptyState.tsx`): Empty state when no roadmap is configured or nodes match filters.
+
+### Tasks (`components/tasks/`)
+- `TaskHeader` (`components/tasks/TaskHeader.tsx`): Task management header with New Task CTA button.
+- `TaskStats` (`components/tasks/TaskStats.tsx`): Metric cards for total, completed, in-progress, and high-priority tasks.
+- `TaskFilters` (`components/tasks/TaskFilters.tsx`): Filter tabs (all, today, upcoming, overdue, completed) and search input.
+- `TaskCard` (`components/tasks/TaskCard.tsx`): Task row/card with checkbox, priority badge, due date, effort, and action menu.
+- `TaskDetailDrawer` (`components/tasks/TaskDetailDrawer.tsx`): Slide-over panel for task inspection and editing.
+- `TaskForm` (`components/tasks/TaskForm.tsx`): Modal form for task creation and editing with category and priority selection.
+- `TaskPriorityBadge` (`components/tasks/TaskPriorityBadge.tsx`): Color-coded priority pill (high, medium, low).
+- `TaskEmptyState` (`components/tasks/TaskEmptyState.tsx`): Contextual empty state with Add Task trigger.
+
+### Skills (`components/skills/`)
+- `SkillHeader` (`components/skills/SkillHeader.tsx`): Header showing target role, assessment coverage, and filter controls.
+- `SkillStats` (`components/skills/SkillStats.tsx`): Metric cards for strong skills, on-track, needs improvement, and critical gaps.
+- `SkillFilters` (`components/skills/SkillFilters.tsx`): Filter tabs for all, strong, on-track, needs improvement, and critical gaps.
+- `SkillCard` (`components/skills/SkillCard.tsx`): Interactive skill card with 5-level proficiency selector, required level target, and gap badge.
+- `SkillDetailDrawer` (`components/skills/SkillDetailDrawer.tsx`): Slide-over drawer showing skill description, level expectations, and linked roadmap nodes.
+- `SkillStatusBadge` (`components/skills/SkillStatusBadge.tsx`): Semantic badge for skill gap status.
+- `SkillEmptyState` (`components/skills/SkillEmptyState.tsx`): Empty state for filtered skill lists.
+
+### Placement Readiness (`components/readiness/`)
+- `ReadinessHeader` (`components/readiness/ReadinessHeader.tsx`): Page title, last calculated date, and refresh action.
+- `ReadinessHero` (`components/readiness/ReadinessHero.tsx`): Large score gauge, readiness tier pill, provisional status indicator, and gate badge.
+- `ReadinessBreakdown` (`components/readiness/ReadinessBreakdown.tsx`): 5-dimension score breakdown with earned vs. max points.
+- `ReadinessCoverage` (`components/readiness/ReadinessCoverage.tsx`): Data coverage indicator explaining provisional scoring.
+- `ReadinessGateBlockers` (`components/readiness/ReadinessGateBlockers.tsx`): Visual status of all 5 Interview Ready Gate requirements.
+- `ReadinessBlockers` (`components/readiness/ReadinessBlockers.tsx`): Identified preparation blockers hindering advancement.
+- `ReadinessStrengths` (`components/readiness/ReadinessStrengths.tsx`): Highlighted competencies where student exceeds targets.
+- `ReadinessRecommendations` (`components/readiness/ReadinessRecommendations.tsx`): Priority recommendations with actionable links.
+- `ReadinessTrend` (`components/readiness/ReadinessTrend.tsx`): Historical readiness trend chart.
+- `ReadinessEmptyState` (`components/readiness/ReadinessEmptyState.tsx`): First-time guidance when data coverage is low.
+
+### Progress & Analytics (`components/progress/`)
+- `ProgressHeader` (`components/progress/ProgressHeader.tsx`): Progress page title, progress band pill, and explainability modal.
+- `ProgressOverview` (`components/progress/ProgressOverview.tsx`): 3-component progress formula cards (Roadmap 50%, Tasks 30%, Skills 20%).
+- `ProgressTrend` (`components/progress/ProgressTrend.tsx`): Historical progress trend line with time-window selector (7d, 30d, 90d, All Time).
+- `CategoryProgress` (`components/progress/CategoryProgress.tsx`): Taxonomy-wide category completion bars across 8 domains.
+- `ConsistencyHeatmap` (`components/progress/ConsistencyHeatmap.tsx`): 28-day activity heatmap grid, active-day count, and streak badges.
+- `FocusAreas` (`components/progress/FocusAreas.tsx`): Deterministic focus cards highlighting lagging categories and unassessed skills.
+- `ProgressInsights` (`components/progress/ProgressInsights.tsx`): Rule-based automated insights on progress acceleration, stagnation, and milestones.
+- `ActivityHistory` (`components/progress/ActivityHistory.tsx`): Chronological log of student actions with category filtering.
+- `ProgressEmptyState` (`components/progress/ProgressEmptyState.tsx`): Guidance for students with insufficient progress data.
+
+### Achievements (`components/achievements/`)
+- `AchievementHeader` (`components/achievements/AchievementHeader.tsx`): Header showing total earned milestones and completion percentage.
+- `AchievementStats` (`components/achievements/AchievementStats.tsx`): Summary metrics by category (Roadmap, Tasks, Skills, Consistency, Readiness, Progress).
+- `LatestAchievement` (`components/achievements/LatestAchievement.tsx`): Showcase banner highlighting the most recently unlocked milestone.
+- `AchievementProgress` (`components/achievements/AchievementProgress.tsx`): Category-by-category unlock progress bars.
+- `AchievementFilters` (`components/achievements/AchievementFilters.tsx`): Filter tabs for all, unlocked, locked, and category filters.
+- `AchievementGrid` (`components/achievements/AchievementGrid.tsx`): Responsive grid of achievement cards.
+- `AchievementCard` (`components/achievements/AchievementCard.tsx`): Individual achievement card with icon, title, description, criteria, and earned date.
+- `AchievementEmptyState` (`components/achievements/AchievementEmptyState.tsx`): Empty state for achievement filters.
+
+### Application Page Workspaces
+- `DashboardCommandCenter` (`app/dashboard/page.tsx`): Command center composing 4 Hero Cards, Next Best Action CTA banner, Today's Tasks, Priority Skill Gaps, and Recent Activity.
+- `ReportDossierView` (`app/report/page.tsx`): Printable student career dossier with `@media print` styling, readiness breakdown, and CSV/JSON export actions.
+- `ProfileManagerView` (`app/profile/page.tsx`): Profile overview with direct modal editing for personal and academic information.
+
+## Planned Component Families (Future Scope)
+
+- `MockInterviewRecorder`: Media recording interface for video mock interview playback.
+- `PeerReviewCard`: Card component for peer feedback exchange.
+- `OfferComparisonMatrix`: Side-by-side compensation and offer comparison table.
