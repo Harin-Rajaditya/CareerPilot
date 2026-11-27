@@ -22,8 +22,10 @@ Before building a component:
 - `ProgressBar` (`components/ui/ProgressBar.tsx`): Semantic progress bar with size options and animated fill.
 
 ### Layout (`components/layout/`)
-- `Navbar` (`components/layout/Navbar.tsx`): Responsive top navigation with brand mark, primary nav links (Dashboard, Roadmap, Tasks, Skills, Readiness, Progress, Profile), active states, and mobile hamburger drawer.
-- `Footer` (`components/layout/Footer.tsx`): Product footer with problem attribution, roadmap.sh resource link, and navigation.
+- `Navbar` (`components/layout/Navbar.tsx`): Editorial Career-Tech top navbar (56px, white surface, hairline border, no shadow, `max-w-[1120px]`, `print:hidden`). Features `C. CareerPilot` brand linking to `/dashboard`, 7 primary links with segment-aware active underline indicators, and adjacent native `<details>/<summary>` Progress dropdown exposing Achievements.
+- `MobileNavSheet` (`components/layout/MobileNavSheet.tsx`): Accessible mobile slide-over sheet powered by native HTML `<dialog>` with `showModal()`, backdrop dismissal, focus containment/restoration, body scroll lock, and touch target >= 44px.
+- `nav-config` (`components/layout/nav-config.ts`): Authoritative navigation route configuration and segment-aware active route matching utility.
+- `Footer` (`components/layout/Footer.tsx`): Editorial footer with `C. CareerPilot` branding, local-first notice, primary navigation links, setup link, and external roadmap.sh reference.
 
 ### Homepage (`components/homepage/`)
 - `HeroSection` (`components/homepage/HeroSection.tsx`): Value headline, supporting statements, dual CTA, and high-fidelity mock preview card.

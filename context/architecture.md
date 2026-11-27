@@ -44,23 +44,27 @@ Do not introduce a server database just because the application looks like a Saa
 │   ├── progress-tracker.md
 │   └── visual-reference.md
 ├── app/
-│   ├── layout.tsx
-│   ├── page.tsx
+│   ├── layout.tsx                   (Root Server Component layout, Inter & Manrope self-hosted font loading)
+│   ├── globals.css                  (Tailwind v4 theme, editorial color tokens, typography utilities)
 │   ├── icon.svg                     (Brand icon asset route)
-│   ├── _not-found.tsx               (Application 404 handler)
-│   ├── onboarding/page.tsx          (First-time student profile & goal setup)
-│   ├── dashboard/page.tsx           (Command Center & Next Best Action)
-│   ├── roadmap/page.tsx             (Placement roadmap, stages & node drawer)
-│   ├── tasks/page.tsx               (Task management, filters & drawer)
-│   ├── skills/page.tsx              (Skill assessment, gaps & radar/bars)
-│   ├── readiness/page.tsx           (Readiness score, dimensions & gate checks)
-│   ├── progress/page.tsx            (Preparation analytics, trends & heatmap)
-│   ├── achievements/page.tsx        (Achievement showcase & unlocked badges)
-│   ├── report/page.tsx              (Printable student dossier & CSV/JSON export)
-│   └── profile/page.tsx             (Profile preferences & in-place edit)
+│   ├── (public)/                    (Public route group: full-bleed layout with semantic main and Footer)
+│   │   ├── layout.tsx
+│   │   ├── page.tsx                 (Landing page)
+│   │   └── onboarding/page.tsx      (First-time student profile & goal setup)
+│   └── (workspace)/                 (Workspace route group: max-w-[1120px] layout with Navbar & Footer)
+│       ├── layout.tsx
+│       ├── dashboard/page.tsx       (Command Center & Next Best Action)
+│       ├── roadmap/page.tsx         (Placement roadmap, stages & node drawer)
+│       ├── tasks/page.tsx           (Task management, filters & drawer)
+│       ├── skills/page.tsx          (Skill assessment, gaps & radar/bars)
+│       ├── readiness/page.tsx       (Readiness score, dimensions & gate checks)
+│       ├── progress/page.tsx        (Preparation analytics, trends & heatmap)
+│       ├── achievements/page.tsx    (Achievement showcase & unlocked badges)
+│       ├── report/page.tsx          (Printable student dossier & CSV/JSON export)
+│       └── profile/page.tsx         (Profile preferences & in-place edit)
 ├── components/
 │   ├── ui/                          (Native Badge, Button, Card, FormField, ProgressBar, SelectField)
-│   ├── layout/                      (Navbar, Footer)
+│   ├── layout/                      (Navbar, MobileNavSheet, nav-config, Footer)
 │   ├── homepage/                    (HeroSection, ProductValueSection, PreviewSections, FinalCtaSection)
 │   ├── onboarding/                  (OnboardingWizard, StepIndicator, PreparationRating)
 │   ├── roadmap/                     (RoadmapHeader, RoadmapStage, RoadmapNode, NodeDetailDrawer, etc.)

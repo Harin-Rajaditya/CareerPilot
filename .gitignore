@@ -13,6 +13,7 @@ next-env.d.ts
 
 # Testing and coverage
 coverage/
+scratch/*.png
 
 # Environment files
 .env

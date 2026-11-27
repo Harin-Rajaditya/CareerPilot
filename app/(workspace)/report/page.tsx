@@ -126,7 +126,7 @@ export default function ReportPage(): React.JSX.Element {
       </div>
 
       {/* Main Report Document Container */}
-      <main className="max-w-5xl mx-auto bg-surface border border-border rounded-2xl p-8 sm:p-12 shadow-sm print:shadow-none print:border-none print:p-0 space-y-8">
+      <div className="max-w-5xl mx-auto bg-surface border border-border rounded-2xl p-8 sm:p-12 shadow-sm print:shadow-none print:border-none print:p-0 space-y-8">
         {/* Document Header */}
         <header className="border-b border-border pb-6 flex flex-col sm:flex-row sm:items-start justify-between gap-4">
           <div>
@@ -393,7 +393,7 @@ export default function ReportPage(): React.JSX.Element {
             Deterministic LocalStorage-persisted analytics. Verified against canonical placement evaluation engines.
           </p>
         </footer>
-      </main>
+      </div>
     </div>
   );
 }

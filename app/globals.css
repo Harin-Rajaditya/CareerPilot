@@ -1,71 +1,81 @@
 @import "tailwindcss";
 
 @theme {
-  --font-sans: "Inter", sans-serif;
+  --font-display: var(--font-manrope), "Manrope", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-inter), "Inter", ui-sans-serif, system-ui, sans-serif;
 
-  /* Page / surfaces */
-  --color-background: #f6f7fb;
-  --color-surface: #ffffff;
-  --color-surface-secondary: #f9fafb;
-  --color-surface-tertiary: #f2f5f7;
-  --color-surface-muted: #f4f5fb;
+  /* Editorial Career-Tech Color System */
+  --color-canvas: #F8F7F4;
+  --color-surface: #FFFFFF;
+  --color-surface-subtle: #F1EFEA;
+  --color-border-hairline: #E5E2DC;
 
-  /* Borders */
-  --color-border: #e7eaf3;
-  --color-border-light: #e5e7eb;
-  --color-border-muted: #dfe1e7;
+  --color-ink-primary: #18181B;
+  --color-ink-secondary: #52525B;
+  --color-ink-muted: #74716A;
 
-  /* Text */
-  --color-text-primary: #101828;
-  --color-text-secondary: #6a7282;
-  --color-text-muted: #99a1af;
-  --color-text-dark: #364153;
-  --color-text-darkest: #111827;
-  --color-text-black: #131316;
+  --color-accent-terracotta: #B84F35;
+  --color-accent-terracotta-hover: #A0422B;
 
-  /* Accent */
-  --color-accent: #7c5cfc;
-  --color-accent-dark: #5e4cff;
-  --color-accent-light: #f3e8ff;
-  --color-accent-muted: #faf5ff;
-  --color-accent-foreground: #ffffff;
+  --color-accent-sage: #4A6B5D;
+  --color-accent-sage-subtle: #EEF3F0;
 
-  /* Success */
-  --color-success: #10b981;
-  --color-success-dark: #007a55;
-  --color-success-light: #d0fae5;
-  --color-success-lightest: #ecfdf5;
-  --color-success-foreground: #007a55;
+  --color-accent-steel: #4B6A88;
+  --color-accent-steel-subtle: #EDF2F6;
 
-  /* Info */
-  --color-info: #61a8ff;
-  --color-info-dark: #155dfc;
-  --color-info-light: #dbeafe;
-  --color-info-lightest: #eff6ff;
-  --color-info-foreground: #155dfc;
+  /* Backward-compatible mappings for existing components during transition */
+  --color-background: #F8F7F4;
+  --color-surface-secondary: #F1EFEA;
+  --color-surface-tertiary: #F1EFEA;
+  --color-surface-muted: #F1EFEA;
 
-  /* Warning */
-  --color-warning: #ff8904;
-  --color-warning-light: #fff7ed;
-  --color-warning-foreground: #9a3412;
+  --color-border: #E5E2DC;
+  --color-border-light: #E5E2DC;
+  --color-border-muted: #E5E2DC;
 
-  /* Error */
-  --color-error: #ef4444;
-  --color-error-light: #fef2f2;
-  --color-error-foreground: #991b1b;
+  --color-text-primary: #18181B;
+  --color-text-secondary: #52525B;
+  --color-text-muted: #74716A;
+  --color-text-dark: #18181B;
+  --color-text-darkest: #18181B;
+  --color-text-black: #18181B;
 
-  /* Roadmap states */
-  --color-roadmap-complete: #10b981;
-  --color-roadmap-active: #7c5cfc;
-  --color-roadmap-available: #61a8ff;
-  --color-roadmap-locked: #99a1af;
+  --color-accent: #4B6A88;
+  --color-accent-dark: #3A536B;
+  --color-accent-hover: #3A536B;
+  --color-accent-light: #EDF2F6;
+  --color-accent-muted: #EDF2F6;
+  --color-accent-foreground: #FFFFFF;
 
-  /* Priority */
-  --color-priority-high: #ef4444;
-  --color-priority-medium: #ff8904;
-  --color-priority-low: #61a8ff;
+  --color-success: #4A6B5D;
+  --color-success-dark: #3B554A;
+  --color-success-light: #EEF3F0;
+  --color-success-lightest: #EEF3F0;
+  --color-success-foreground: #4A6B5D;
 
-  /* Radius */
+  --color-info: #4B6A88;
+  --color-info-dark: #3A536B;
+  --color-info-light: #EDF2F6;
+  --color-info-lightest: #EDF2F6;
+  --color-info-foreground: #4B6A88;
+
+  --color-warning: #D97706;
+  --color-warning-light: #FEF3C7;
+  --color-warning-foreground: #92400E;
+
+  --color-error: #B84F35;
+  --color-error-light: #FDF2E9;
+  --color-error-foreground: #B84F35;
+
+  --color-roadmap-complete: #4A6B5D;
+  --color-roadmap-active: #4B6A88;
+  --color-roadmap-available: #4B6A88;
+  --color-roadmap-locked: #74716A;
+
+  --color-priority-high: #B84F35;
+  --color-priority-medium: #D97706;
+  --color-priority-low: #4B6A88;
+
   --radius-sm: 4px;
   --radius-md: 8px;
   --radius-lg: 12px;
@@ -73,9 +83,34 @@
   --radius-full: 9999px;
 }
 
+/* Utilities */
+@utility tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+@utility font-display {
+  font-family: var(--font-display);
+  letter-spacing: -0.025em;
+}
+
+@utility font-micro {
+  font-size: 11px;
+  line-height: 14px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
 body {
-  background-color: var(--color-background);
-  color: var(--color-text-primary);
+  background-color: var(--color-canvas);
+  color: var(--color-ink-primary);
   font-family: var(--font-sans);
   min-height: 100vh;
+}
+
+/* Page-level heading typography */
+main h1 {
+  font-family: var(--font-display);
+  letter-spacing: -0.025em;
+  font-weight: 700;
 }
