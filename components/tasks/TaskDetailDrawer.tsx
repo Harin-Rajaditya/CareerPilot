@@ -78,13 +78,13 @@ export function TaskDetailDrawer({
         role="dialog"
         aria-modal="true"
         aria-labelledby="task-drawer-title"
-        className="fixed inset-y-0 right-0 z-50 flex w-full max-w-md flex-col bg-surface shadow-2xl border-l border-border animate-in slide-in-from-right duration-200"
+        className="fixed inset-y-0 right-0 z-50 flex w-full max-w-md flex-col bg-surface shadow-lg border-l border-border-hairline animate-in slide-in-from-right duration-200"
       >
         {/* Header */}
-        <div className="flex items-center justify-between border-b border-border p-5 sm:p-6 bg-surface">
+        <div className="flex items-center justify-between border-b border-border-hairline p-5 sm:p-6 bg-surface">
           <div>
             <div className="flex items-center gap-2">
-              <span className="text-xs font-bold uppercase tracking-wider text-text-muted">
+              <span className="text-xs font-bold uppercase tracking-wider text-ink-muted">
                 {task.category}
               </span>
               <span className="text-border">•</span>
@@ -93,7 +93,7 @@ export function TaskDetailDrawer({
             <h2
               id="task-drawer-title"
               className={`mt-1.5 text-lg sm:text-xl font-bold ${
-                isCompleted ? "text-text-muted line-through" : "text-text-darkest"
+                isCompleted ? "text-ink-muted line-through" : "text-ink-primary"
               }`}
             >
               {task.title}
@@ -104,7 +104,7 @@ export function TaskDetailDrawer({
             type="button"
             onClick={onClose}
             aria-label="Close task details"
-            className="flex h-9 w-9 items-center justify-center rounded-lg border border-border text-text-muted hover:bg-surface-secondary hover:text-text-darkest transition-colors cursor-pointer"
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-border-hairline text-ink-muted hover:bg-surface-subtle hover:text-ink-primary transition-colors cursor-pointer sm:h-9 sm:w-9"
           >
             <X className="h-4 w-4" />
           </button>
@@ -113,45 +113,42 @@ export function TaskDetailDrawer({
         {/* Scrollable Body */}
         <div className="flex-1 overflow-y-auto p-5 sm:p-6 space-y-6">
           {/* Status Box */}
-          <div className="rounded-xl border border-border bg-surface-secondary p-4">
+          <div className="rounded-md border border-border-hairline bg-surface-subtle p-4">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
                 {isCompleted && (
-                  <span className="inline-flex items-center gap-1.5 rounded-md bg-success-lightest px-2.5 py-1 text-xs font-semibold text-success-foreground border border-success/30">
-                    <CheckCircle2 className="h-3.5 w-3.5 text-success" />
+                  <span className="inline-flex items-center gap-1.5 rounded-md bg-accent-sage-subtle px-2.5 py-1 text-xs font-semibold text-accent-sage border border-accent-sage/30">
+                    <CheckCircle2 className="h-3.5 w-3.5 text-accent-sage" />
                     <span>Task Completed</span>
                   </span>
                 )}
                 {isInProgress && (
-                  <span className="inline-flex items-center gap-1.5 rounded-md bg-accent-muted px-2.5 py-1 text-xs font-semibold text-accent border border-accent/30">
-                    <span className="relative flex h-2 w-2">
-                      <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-accent opacity-75"></span>
-                      <span className="relative inline-flex rounded-full h-2 w-2 bg-accent"></span>
-                    </span>
+                  <span className="inline-flex items-center gap-1.5 rounded-md bg-accent-steel-subtle px-2.5 py-1 text-xs font-semibold text-accent-steel border border-accent-steel/30">
+                    <span className="inline-flex h-2 w-2 rounded-full bg-accent-steel" aria-hidden="true" />
                     <span>Currently In Progress</span>
                   </span>
                 )}
                 {!isCompleted && !isInProgress && (
-                  <span className="inline-flex items-center gap-1.5 rounded-md bg-surface-muted px-2.5 py-1 text-xs font-semibold text-text-muted border border-border">
-                    <Clock className="h-3.5 w-3.5 text-text-muted" />
+                  <span className="inline-flex items-center gap-1.5 rounded-md bg-surface-subtle px-2.5 py-1 text-xs font-semibold text-ink-muted border border-border-hairline">
+                    <Clock className="h-3.5 w-3.5 text-ink-muted" />
                     <span>To Do</span>
                   </span>
                 )}
               </div>
 
               {formattedEffort && (
-                <span className="flex items-center gap-1 text-xs font-medium text-text-secondary">
-                  <Clock className="h-3.5 w-3.5 text-text-muted" />
+                <span className="flex items-center gap-1 text-xs font-medium text-ink-secondary">
+                  <Clock className="h-3.5 w-3.5 text-ink-muted" />
                   <span>{formattedEffort}</span>
                 </span>
               )}
             </div>
 
             {/* Timestamps */}
-            <div className="mt-3 flex flex-wrap gap-4 pt-3 border-t border-border-light text-[11px] text-text-muted">
+            <div className="mt-3 flex flex-wrap gap-4 pt-3 border-t border-border-hairline text-[11px] text-ink-muted">
               <div>
                 Created:{" "}
-                <span className="font-medium text-text-secondary">
+                <span className="font-medium text-ink-secondary">
                   {new Date(task.createdAt).toLocaleDateString(undefined, {
                     month: "short",
                     day: "numeric",
@@ -162,7 +159,7 @@ export function TaskDetailDrawer({
               {task.completedAt && (
                 <div>
                   Completed:{" "}
-                  <span className="font-medium text-success">
+                  <span className="font-medium text-accent-sage">
                     {new Date(task.completedAt).toLocaleDateString(undefined, {
                       month: "short",
                       day: "numeric",
@@ -177,10 +174,10 @@ export function TaskDetailDrawer({
           {/* Description */}
           {task.description && (
             <div>
-              <h4 className="text-xs font-bold uppercase tracking-wider text-text-muted mb-2">
+              <h4 className="text-xs font-bold uppercase tracking-wider text-ink-muted mb-2">
                 Notes & Description
               </h4>
-              <p className="text-sm text-text-primary leading-relaxed whitespace-pre-line rounded-xl border border-border bg-surface p-3.5">
+              <p className="text-sm text-ink-primary leading-relaxed whitespace-pre-line rounded-md border border-border-hairline bg-surface p-3.5">
                 {task.description}
               </p>
             </div>
@@ -188,13 +185,13 @@ export function TaskDetailDrawer({
 
           {/* Due Date Details */}
           <div>
-            <h4 className="text-xs font-bold uppercase tracking-wider text-text-muted mb-2">
+            <h4 className="text-xs font-bold uppercase tracking-wider text-ink-muted mb-2">
               Target Deadline
             </h4>
-            <div className="flex items-center justify-between rounded-xl border border-border bg-surface p-3.5 text-xs">
+            <div className="flex items-center justify-between rounded-md border border-border-hairline bg-surface p-3.5 text-xs">
               <div className="flex items-center gap-2">
-                <Calendar className="h-4 w-4 text-accent" />
-                <span className="font-semibold text-text-darkest">
+                <Calendar className="h-4 w-4 text-accent-steel" />
+                <span className="font-semibold text-ink-primary">
                   {task.dueDate || "No due date set"}
                 </span>
               </div>
@@ -204,8 +201,8 @@ export function TaskDetailDrawer({
                   dueDateInfo.isOverdue
                     ? "text-danger"
                     : dueDateInfo.isToday
-                    ? "text-accent"
-                    : "text-text-muted"
+                    ? "text-accent-steel"
+                    : "text-ink-muted"
                 }`}
               >
                 {dueDateInfo.label}
@@ -216,26 +213,26 @@ export function TaskDetailDrawer({
           {/* Roadmap Association (TASKS -> ROADMAP) */}
           {roadmapNode && (
             <div>
-              <h4 className="text-xs font-bold uppercase tracking-wider text-text-muted mb-2">
+              <h4 className="text-xs font-bold uppercase tracking-wider text-ink-muted mb-2">
                 Connected Roadmap Milestone
               </h4>
               <Link
                 href={`/roadmap?node=${task.roadmapNodeId}`}
-                className="group block rounded-xl border border-info/30 bg-info-lightest/30 p-3.5 text-xs hover:border-info hover:bg-info-lightest/50 transition-all"
+                className="group block rounded-md border border-accent-steel/30 bg-accent-steel-subtle/30 p-3.5 text-xs hover:border-accent-steel hover:bg-accent-steel-subtle/50 transition-all"
               >
                 <div className="flex items-start justify-between gap-2">
                   <div className="flex items-start gap-2.5">
-                    <Compass className="h-4 w-4 text-info shrink-0 mt-0.5" />
+                    <Compass className="h-4 w-4 text-accent-steel shrink-0 mt-0.5" />
                     <div>
-                      <div className="text-[10px] font-bold uppercase tracking-wider text-info">
+                      <div className="text-[10px] font-bold uppercase tracking-wider text-accent-steel">
                         Stage 0{roadmapNode.stageNumber}: {roadmapNode.stageTitle}
                       </div>
-                      <div className="font-bold text-text-darkest text-sm mt-0.5 group-hover:text-accent transition-colors">
+                      <div className="font-bold text-ink-primary text-sm mt-0.5 group-hover:text-accent-steel transition-colors">
                         {roadmapNode.title}
                       </div>
                     </div>
                   </div>
-                  <ArrowRight className="h-4 w-4 text-info shrink-0 mt-1 opacity-70 group-hover:opacity-100 group-hover:translate-x-0.5 transition-all" />
+                  <ArrowRight className="h-4 w-4 text-accent-steel shrink-0 mt-1 opacity-70 group-hover:opacity-100 group-hover:translate-x-0.5 transition-all" />
                 </div>
               </Link>
             </div>
@@ -243,7 +240,7 @@ export function TaskDetailDrawer({
 
           {/* Delete Confirmation Box */}
           {confirmDelete && (
-            <div className="rounded-xl border border-danger/30 bg-danger-lightest p-4 text-xs">
+            <div className="rounded-md border border-danger/30 bg-danger-lightest p-4 text-xs">
               <div className="flex items-center gap-2 font-bold text-danger mb-1">
                 <AlertTriangle className="h-4 w-4" />
                 <span>Confirm Task Deletion</span>
@@ -262,7 +259,7 @@ export function TaskDetailDrawer({
                 <button
                   type="button"
                   onClick={() => setConfirmDelete(false)}
-                  className="rounded-lg border border-border bg-surface px-3 py-1.5 text-xs font-semibold text-text-secondary hover:bg-surface-secondary transition-colors cursor-pointer"
+                  className="rounded-lg border border-border-hairline bg-surface px-3 py-1.5 text-xs font-semibold text-ink-secondary hover:bg-surface-subtle transition-colors cursor-pointer"
                 >
                   Cancel
                 </button>
@@ -272,13 +269,13 @@ export function TaskDetailDrawer({
         </div>
 
         {/* Footer Actions */}
-        <div className="border-t border-border p-5 sm:p-6 bg-surface flex flex-col gap-3">
+        <div className="border-t border-border-hairline p-5 sm:p-6 bg-surface flex flex-col gap-3">
           {/* Primary Action Button */}
           {isCompleted ? (
             <button
               type="button"
               onClick={() => onReopen(task)}
-              className="w-full inline-flex items-center justify-center gap-2 rounded-xl border border-border bg-surface px-4 py-2.5 text-xs font-semibold text-text-primary hover:bg-surface-secondary transition-colors cursor-pointer"
+              className="w-full inline-flex items-center justify-center gap-2 rounded-md border border-border-hairline bg-surface px-4 py-2.5 text-xs font-semibold text-ink-primary hover:bg-surface-subtle transition-colors cursor-pointer"
             >
               <RotateCcw className="h-3.5 w-3.5" />
               <span>Reopen Task (Mark as To Do)</span>
@@ -287,7 +284,7 @@ export function TaskDetailDrawer({
             <button
               type="button"
               onClick={() => onComplete(task)}
-              className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-accent px-4 py-2.5 text-xs font-bold text-accent-foreground shadow-sm hover:bg-accent-dark transition-all cursor-pointer"
+              className="w-full inline-flex items-center justify-center gap-2 rounded-md bg-accent-terracotta px-4 py-2.5 text-xs font-bold text-white transition-colors hover:bg-accent-terracotta-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink-primary focus-visible:ring-offset-2"
             >
               <CheckCircle2 className="h-4 w-4" />
               <span>Mark as Complete</span>
@@ -297,15 +294,15 @@ export function TaskDetailDrawer({
               <button
                 type="button"
                 onClick={() => onStart(task)}
-                className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-border bg-surface px-3 py-2.5 text-xs font-semibold text-text-primary hover:bg-surface-secondary transition-colors cursor-pointer"
+                className="inline-flex items-center justify-center gap-1.5 rounded-md border border-border-hairline bg-surface px-3 py-2.5 text-xs font-semibold text-ink-primary hover:bg-surface-subtle transition-colors cursor-pointer"
               >
-                <Play className="h-3.5 w-3.5 text-accent" />
+                <Play className="h-3.5 w-3.5 text-accent-steel" />
                 <span>Start Task</span>
               </button>
               <button
                 type="button"
                 onClick={() => onComplete(task)}
-                className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-accent px-3 py-2.5 text-xs font-bold text-accent-foreground shadow-sm hover:bg-accent-dark transition-all cursor-pointer"
+                className="inline-flex items-center justify-center gap-1.5 rounded-md bg-accent-terracotta px-3 py-2.5 text-xs font-bold text-white transition-colors hover:bg-accent-terracotta-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink-primary focus-visible:ring-offset-2"
               >
                 <CheckCircle2 className="h-3.5 w-3.5" />
                 <span>Mark Done</span>
@@ -314,11 +311,11 @@ export function TaskDetailDrawer({
           )}
 
           {/* Secondary Controls: Edit & Delete */}
-          <div className="flex items-center justify-between pt-2 border-t border-border-light text-xs">
+          <div className="flex items-center justify-between pt-2 border-t border-border-hairline text-xs">
             <button
               type="button"
               onClick={() => onEdit(task)}
-              className="inline-flex items-center gap-1.5 text-text-secondary hover:text-accent font-semibold transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1.5 text-ink-secondary hover:text-accent-steel font-semibold transition-colors cursor-pointer"
             >
               <Edit2 className="h-3.5 w-3.5" />
               <span>Edit Details</span>
@@ -328,7 +325,7 @@ export function TaskDetailDrawer({
               <button
                 type="button"
                 onClick={() => setConfirmDelete(true)}
-                className="inline-flex items-center gap-1.5 text-text-muted hover:text-danger font-semibold transition-colors cursor-pointer"
+                className="inline-flex items-center gap-1.5 text-ink-muted hover:text-danger font-semibold transition-colors cursor-pointer"
               >
                 <Trash2 className="h-3.5 w-3.5" />
                 <span>Delete</span>

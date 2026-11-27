@@ -40,24 +40,24 @@ Before building a component:
 - `PreparationRating` (`components/onboarding/PreparationRating.tsx`): 9-category segmented level picker for student self-assessment.
 
 ### Roadmap (`components/roadmap/`)
-- `RoadmapHeader` (`components/roadmap/RoadmapHeader.tsx`): Role header, target timeline, and overall completion statistics.
-- `RoadmapStage` (`components/roadmap/RoadmapStage.tsx`): Collapsible stage card with progress bar, hours, and node grid.
-- `RoadmapNode` (`components/roadmap/RoadmapNode.tsx`): Milestone node card displaying status (completed/available/in-progress/locked), prerequisites, and effort.
-- `RoadmapConnector` (`components/roadmap/RoadmapConnector.tsx`): Visual connector between sequential roadmap stages.
-- `RoadmapFilters` (`components/roadmap/RoadmapFilters.tsx`): Filter controls by node status and category.
-- `NodeDetailDrawer` (`components/roadmap/NodeDetailDrawer.tsx`): Slide-over drawer with topics, external resources, completion controls, and related skills/tasks.
-- `ResourceLink` (`components/roadmap/ResourceLink.tsx`): Formatted resource anchor for documentation and coding practice.
-- `RoadmapEmptyState` (`components/roadmap/RoadmapEmptyState.tsx`): Empty state when no roadmap is configured or nodes match filters.
+- `RoadmapHeader` (`components/roadmap/RoadmapHeader.tsx`): Editorial role heading, overall completion, status counts, and estimated/completed hours.
+- `RoadmapStage` (`components/roadmap/RoadmapStage.tsx`): Expandable numbered curriculum section with stage completion bar, milestone counts, and divided milestone rows.
+- `RoadmapNode` (`components/roadmap/RoadmapNode.tsx`): Semantic milestone row showing status, effort, learning resources, topics, prerequisite count, and available start/complete/review actions.
+- `RoadmapConnector` (`components/roadmap/RoadmapConnector.tsx`): Minimal vertical stage connector using completion state.
+- `RoadmapFilters` (`components/roadmap/RoadmapFilters.tsx`): Underline status filters with counts for all, in-progress, available, completed, and locked nodes.
+- `NodeDetailDrawer` (`components/roadmap/NodeDetailDrawer.tsx`): Slide-over milestone details preserving topic, resource, prerequisite, related skill/task, and start/complete/reopen interactions.
+- `ResourceLink` (`components/roadmap/ResourceLink.tsx`): Editorial external resource row with semantic source-type treatment.
+- `RoadmapEmptyState` (`components/roadmap/RoadmapEmptyState.tsx`): Editorial empty state for missing career target or filtered milestone results.
 
 ### Tasks (`components/tasks/`)
-- `TaskHeader` (`components/tasks/TaskHeader.tsx`): Task management header with New Task CTA button.
-- `TaskStats` (`components/tasks/TaskStats.tsx`): Metric cards for total, completed, in-progress, and high-priority tasks.
-- `TaskFilters` (`components/tasks/TaskFilters.tsx`): Filter tabs (all, today, upcoming, overdue, completed) and search input.
-- `TaskCard` (`components/tasks/TaskCard.tsx`): Task row/card with checkbox, priority badge, due date, effort, and action menu.
-- `TaskDetailDrawer` (`components/tasks/TaskDetailDrawer.tsx`): Slide-over panel for task inspection and editing.
-- `TaskForm` (`components/tasks/TaskForm.tsx`): Modal form for task creation and editing with category and priority selection.
-- `TaskPriorityBadge` (`components/tasks/TaskPriorityBadge.tsx`): Color-coded priority pill (high, medium, low).
-- `TaskEmptyState` (`components/tasks/TaskEmptyState.tsx`): Contextual empty state with Add Task trigger.
+- `TaskHeader` (`components/tasks/TaskHeader.tsx`): Editorial preparation-workspace heading, target role, task count, and primary Add task action.
+- `TaskStats` (`components/tasks/TaskStats.tsx`): Compact execution summary with a single completion bar, task totals, priority/overdue counts, effort and today's completion.
+- `TaskFilters` (`components/tasks/TaskFilters.tsx`): Underline status tabs plus unified search, domain, priority, and sort controls.
+- `TaskCard` (`components/tasks/TaskCard.tsx`): List-first task workbench row preserving status toggle, start/reopen, edit/delete, detail and roadmap association actions.
+- `TaskDetailDrawer` (`components/tasks/TaskDetailDrawer.tsx`): Slide-over task details preserving status lifecycle, associated roadmap link, edit, delete and reopen controls.
+- `TaskForm` (`components/tasks/TaskForm.tsx`): Editorial creation/edit form preserving validation, category, priority, due date, estimated effort and roadmap association.
+- `TaskPriorityBadge` (`components/tasks/TaskPriorityBadge.tsx`): Restrained text status for high, medium and low priority.
+- `TaskEmptyState` (`components/tasks/TaskEmptyState.tsx`): Contextual task/search/filter empty states with secondary actions.
 
 ### Skills (`components/skills/`)
 - `SkillHeader` (`components/skills/SkillHeader.tsx`): Header showing target role, assessment coverage, and filter controls.

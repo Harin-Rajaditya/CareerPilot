@@ -1,6 +1,6 @@
 import React from "react";
 import Link from "next/link";
-import { Compass, ArrowRight, Layers, UserCheck } from "lucide-react";
+import { ArrowRight, Compass, Layers, UserRound } from "lucide-react";
 
 interface RoadmapEmptyStateProps {
   type: "no-profile" | "no-filter-results";
@@ -17,23 +17,21 @@ export function RoadmapEmptyState({
 }: RoadmapEmptyStateProps): React.JSX.Element {
   if (type === "no-filter-results") {
     return (
-      <div className="rounded-2xl border border-dashed border-border bg-surface p-12 text-center">
-        <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-surface-secondary text-text-muted">
-          <Layers className="h-6 w-6" />
-        </div>
-        <h3 className="mt-4 text-base font-bold text-text-darkest">
+      <div className="border-y border-border-hairline bg-surface px-5 py-10 text-center sm:px-8">
+        <Layers className="mx-auto h-6 w-6 text-ink-muted" aria-hidden="true" />
+        <h3 className="mt-3 font-display text-lg font-semibold text-ink-primary">
           No {filterLabel || "matching"} milestones found
         </h3>
-        <p className="mt-1.5 text-xs text-text-secondary max-w-sm mx-auto leading-relaxed">
-          There are currently no topics matching this status filter. Switch filters or complete earlier milestones to see them here.
+        <p className="mx-auto mt-1.5 max-w-sm text-sm leading-relaxed text-ink-secondary">
+          No topics match this status filter. Change the filter or return to all milestones.
         </p>
         {onResetFilter && (
           <button
             type="button"
             onClick={onResetFilter}
-            className="mt-5 inline-flex items-center gap-1.5 rounded-lg bg-accent px-4 py-2 text-xs font-semibold text-accent-foreground hover:bg-accent-dark transition-colors cursor-pointer"
+            className="mt-4 inline-flex min-h-9 items-center gap-1.5 rounded-md border border-border-hairline px-3.5 py-2 text-xs font-semibold text-ink-secondary hover:bg-surface-subtle hover:text-ink-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink-primary"
           >
-            <span>View All Milestones</span>
+            View all milestones
           </button>
         )}
       </div>
@@ -41,40 +39,34 @@ export function RoadmapEmptyState({
   }
 
   return (
-    <div className="rounded-2xl border border-border bg-surface p-8 sm:p-12 text-center shadow-xs">
-      <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-accent-muted text-accent">
-        <Compass className="h-7 w-7" />
-      </div>
-      <div className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-accent-muted px-3 py-1 text-xs font-semibold text-accent">
-        Placement Roadmap Generator
-      </div>
-      <h2 className="mt-3 text-2xl font-bold tracking-tight text-text-darkest sm:text-3xl">
-        Your Roadmap Awaits Your Career Goal
+    <section className="border-y border-border-hairline bg-surface px-5 py-10 sm:px-8 sm:py-14" data-testid="roadmap-empty">
+      <Compass className="mx-auto h-7 w-7 text-accent-steel" aria-hidden="true" />
+      <p className="mt-3 text-center font-micro text-ink-muted">PERSONALIZED LEARNING JOURNEY</p>
+      <h2 className="mt-2 text-center font-display text-2xl font-bold tracking-[-0.025em] text-ink-primary sm:text-3xl">
+        Your roadmap starts with a career goal
       </h2>
-      <p className="mt-2.5 text-sm text-text-secondary max-w-lg mx-auto leading-relaxed">
-        CareerPilot builds personalized preparation roadmaps based on your target role, academic semester, and placement timeline. Complete your profile setup to unlock tailored milestones.
+      <p className="mx-auto mt-3 max-w-lg text-center text-sm leading-relaxed text-ink-secondary">
+        Choose a target role to load the relevant preparation milestones and track your progress through them.
       </p>
-
-      <div className="mt-6 flex flex-col sm:flex-row items-center justify-center gap-3">
+      <div className="mt-6 flex flex-col items-center justify-center gap-3 sm:flex-row">
         <Link
           href="/onboarding"
-          className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-xl bg-accent px-5 py-2.5 text-sm font-semibold text-accent-foreground shadow-sm hover:bg-accent-dark transition-colors"
+          className="inline-flex min-h-10 w-full items-center justify-center gap-2 rounded-md bg-accent-terracotta px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-accent-terracotta-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink-primary focus-visible:ring-offset-2 sm:w-auto"
         >
-          <UserCheck className="h-4 w-4" />
-          <span>Set Up Career Profile</span>
-          <ArrowRight className="h-4 w-4" />
+          <UserRound className="h-4 w-4" aria-hidden="true" />
+          Set up career profile
+          <ArrowRight className="h-4 w-4" aria-hidden="true" />
         </Link>
-
         {onPreviewDefault && (
           <button
             type="button"
             onClick={onPreviewDefault}
-            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-xl border border-border bg-surface px-5 py-2.5 text-sm font-semibold text-text-primary hover:bg-surface-secondary transition-colors cursor-pointer"
+            className="inline-flex min-h-10 w-full items-center justify-center rounded-md border border-border-hairline px-4 py-2 text-sm font-semibold text-ink-secondary hover:bg-surface-subtle hover:text-ink-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink-primary sm:w-auto"
           >
-            <span>Preview Software Engineer Track</span>
+            Preview software engineer track
           </button>
         )}
       </div>
-    </div>
+    </section>
   );
 }

@@ -312,7 +312,14 @@ Editorial design avoids aggressively rounded "pill" surfaces on large containers
   - Added missing-target-role behavior: do not invent a default SDE target or display a fallback readiness number before a career goal is selected.
   - Preserved `careerpilot:v1:state`, existing calculation engines, route behavior, and task mutations.
 
-- [ ] **Stage 4 — Roadmap and Tasks**: Redesign the learning journey and task workbench presentation.
+- [x] **Stage 4 — Roadmap and Tasks**:
+  - Roadmap presentation uses expandable numbered curriculum stages, divided milestone rows, progress/status summaries, and the existing prerequisite-aware detail drawer.
+  - Roadmap filters expose the existing all, in-progress, available, completed, and locked states without changing node-status derivation.
+  - Tasks presentation uses compact execution metrics, underline status tabs, unified search/domain/priority/sort controls, and divided task workbench rows.
+  - Preserved task create/edit/delete/start/complete/reopen behavior, due-date semantics, sorting/filtering engines, deep links, and Roadmap associations.
+  - Removed the unconfigured Tasks page's hardcoded SDE label and suppresses task-to-roadmap associations until a target role is selected, avoiding links into an implicit default template.
+  - Mobile milestone/task actions and drawer close controls use larger touch targets; prerequisite navigation uses semantic keyboard-operable buttons.
+  - Preserved `careerpilot:v1:state`, roadmap prerequisites, task lifecycle, routes, calculations, and all underlying data models.
 - [ ] **Stage 5 — Skills and Readiness**: Redesign the competency matrix and diagnostic readiness report.
 - [ ] **Stage 6 — Progress and Achievements**: Redesign preparation analytics, history, and recognition archive.
 - [ ] **Stage 7 — Profile, Report, and Landing**: Refine the remaining public and workspace experiences.

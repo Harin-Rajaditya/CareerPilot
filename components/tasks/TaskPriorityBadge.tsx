@@ -1,6 +1,6 @@
 import React from "react";
 import { AlertCircle, ArrowUp, ArrowDown } from "lucide-react";
-import { TaskPriority } from "@/types";
+import type { TaskPriority } from "@/types";
 
 interface TaskPriorityBadgeProps {
   priority: TaskPriority;
@@ -9,30 +9,20 @@ interface TaskPriorityBadgeProps {
 
 export function TaskPriorityBadge({
   priority,
-  showIcon = true,
+  showIcon = false,
 }: TaskPriorityBadgeProps): React.JSX.Element {
-  switch (priority) {
-    case "high":
-      return (
-        <span className="inline-flex items-center gap-1 rounded-md bg-danger-lightest px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-danger border border-danger/20">
-          {showIcon && <AlertCircle className="h-3 w-3" />}
-          <span>High</span>
-        </span>
-      );
-    case "medium":
-      return (
-        <span className="inline-flex items-center gap-1 rounded-md bg-warning-lightest px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-warning-foreground border border-warning/30">
-          {showIcon && <ArrowUp className="h-3 w-3" />}
-          <span>Medium</span>
-        </span>
-      );
-    case "low":
-    default:
-      return (
-        <span className="inline-flex items-center gap-1 rounded-md bg-surface-secondary px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-text-muted border border-border">
-          {showIcon && <ArrowDown className="h-3 w-3" />}
-          <span>Low</span>
-        </span>
-      );
-  }
+  const config = priority === "high"
+    ? { label: "High", style: "text-accent-terracotta", Icon: AlertCircle }
+    : priority === "medium"
+      ? { label: "Medium", style: "text-accent-steel", Icon: ArrowUp }
+      : { label: "Low", style: "text-ink-muted", Icon: ArrowDown };
+
+  const Icon = config.Icon;
+
+  return (
+    <span className={"inline-flex items-center gap-1 text-[10px] font-semibold uppercase tracking-[0.08em] " + config.style}>
+      {showIcon && <Icon className="h-3 w-3" aria-hidden="true" />}
+      {config.label}
+    </span>
+  );
 }

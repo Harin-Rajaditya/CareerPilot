@@ -4,7 +4,6 @@ import React, { useState, useEffect, useMemo } from "react";
 import Link from "next/link";
 import {
   Compass,
-  ArrowLeft,
   Sparkles,
   RotateCcw,
   CheckCircle2,
@@ -169,7 +168,7 @@ export default function RoadmapPage(): React.JSX.Element {
 
   if (!isMounted) {
     return (
-      <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
+      <div className="w-full py-8">
         <div className="animate-pulse space-y-8">
           <div className="h-40 rounded-2xl bg-surface-secondary" />
           <div className="h-10 w-96 rounded-lg bg-surface-secondary" />
@@ -183,10 +182,10 @@ export default function RoadmapPage(): React.JSX.Element {
   }
 
   return (
-    <div className="min-h-screen bg-background pb-24">
+    <div className="w-full space-y-7 py-7">
       {/* Toast Notification */}
       {feedbackToast && (
-        <div className="fixed bottom-6 right-6 z-50 flex items-center gap-2.5 rounded-xl border border-accent/20 bg-surface px-4 py-3 text-xs font-semibold text-text-darkest shadow-lg animate-in slide-in-from-bottom duration-200">
+        <div role="status" aria-live="polite" className="fixed bottom-6 right-6 z-50 flex items-center gap-2.5 rounded-md border border-border-hairline bg-surface px-4 py-3 text-xs font-semibold text-ink-primary animate-in slide-in-from-bottom duration-200">
           <div
             className={`flex h-6 w-6 items-center justify-center rounded-full ${
               feedbackToast.type === "success"
@@ -201,36 +200,24 @@ export default function RoadmapPage(): React.JSX.Element {
       )}
 
       {/* Main Container */}
-      <div className="mx-auto max-w-7xl px-4 pt-8 sm:px-6 lg:px-8 space-y-8">
-        {/* Navigation Breadcrumb / Top Bar */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <Link
-            href="/"
-            className="inline-flex items-center gap-1.5 text-xs font-semibold text-text-secondary hover:text-accent transition-colors"
-          >
-            <ArrowLeft className="h-3.5 w-3.5" />
-            <span>Return to Landing Page</span>
-          </Link>
-
-          <div className="flex items-center gap-3">
-            {hasProfile && derivedRoadmap.completedNodesCount > 0 && (
-              <button
-                type="button"
-                onClick={handleResetProgress}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-surface px-3 py-1.5 text-[11px] font-semibold text-text-muted hover:text-text-primary hover:bg-surface-secondary transition-colors cursor-pointer"
-              >
-                <RotateCcw className="h-3 w-3" />
-                <span>Reset Progress (QA)</span>
-              </button>
-            )}
-
-            <Link
-              href="/profile"
-              className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-surface px-3 py-1.5 text-xs font-semibold text-text-primary hover:bg-surface-secondary transition-colors"
+      <div className="space-y-7">
+        <div className="flex flex-wrap items-center justify-end gap-2">
+          {hasProfile && derivedRoadmap.completedNodesCount > 0 && (
+            <button
+              type="button"
+              onClick={handleResetProgress}
+              className="inline-flex min-h-9 items-center gap-1.5 rounded-md border border-border-hairline px-3 py-1.5 text-xs font-medium text-ink-muted transition-colors hover:bg-surface-subtle hover:text-ink-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink-primary"
             >
-              <span>View Student Profile</span>
-            </Link>
-          </div>
+              <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Reset progress</span>
+            </button>
+          )}
+          <Link
+            href="/profile"
+            className="inline-flex min-h-9 items-center gap-1.5 rounded-md border border-border-hairline px-3 py-1.5 text-xs font-semibold text-ink-secondary transition-colors hover:bg-surface-subtle hover:text-ink-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink-primary"
+          >
+            View profile
+          </Link>
         </div>
 
         {/* Content Section: Empty state or Roadmap view */}
@@ -257,9 +244,8 @@ export default function RoadmapPage(): React.JSX.Element {
                 counts={filterCounts}
               />
 
-              <div className="text-xs text-text-muted font-medium">
-                Showing <strong className="text-text-primary">{totalFilteredCount}</strong>{" "}
-                milestones across 6 preparation stages
+              <div className="text-xs font-medium text-ink-muted">
+                Showing <strong className="tabular-nums text-ink-primary">{totalFilteredCount}</strong> milestones across {derivedRoadmap.stages.length} stages
               </div>
             </div>
 
@@ -271,7 +257,7 @@ export default function RoadmapPage(): React.JSX.Element {
                 onResetFilter={() => setCurrentFilter("all")}
               />
             ) : (
-              <div className="space-y-4">
+              <div className="space-y-0" data-testid="roadmap-stage-list">
                 {derivedRoadmap.stages.map((stage, index) => {
                   const filteredNodes = filterStageNodes(stage.nodes, currentFilter);
                   const isStageComplete =

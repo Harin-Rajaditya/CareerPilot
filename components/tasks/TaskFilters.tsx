@@ -1,16 +1,6 @@
 import React from "react";
-import {
-  Layers,
-  Calendar,
-  Clock,
-  AlertTriangle,
-  CheckCircle2,
-  Search,
-  X,
-  Filter,
-  ArrowUpDown,
-} from "lucide-react";
-import { TaskFilterTab, TaskSortOption, TaskCategory } from "@/types";
+import { Search, X } from "lucide-react";
+import type { TaskFilterTab, TaskSortOption } from "@/types";
 import { TASK_CATEGORIES } from "@/lib/tasks";
 
 interface TaskFiltersProps {
@@ -46,61 +36,32 @@ export function TaskFilters({
   onSortChange,
   counts,
 }: TaskFiltersProps): React.JSX.Element {
-  const tabs: {
-    id: TaskFilterTab;
-    label: string;
-    icon: React.ComponentType<{ className?: string }>;
-    count: number;
-    badgeStyle?: string;
-  }[] = [
-    { id: "all", label: "All Tasks", icon: Layers, count: counts.all },
-    { id: "today", label: "Today", icon: Calendar, count: counts.today },
-    { id: "upcoming", label: "Upcoming", icon: Clock, count: counts.upcoming },
-    {
-      id: "overdue",
-      label: "Overdue",
-      icon: AlertTriangle,
-      count: counts.overdue,
-      badgeStyle: counts.overdue > 0 ? "bg-danger text-white" : undefined,
-    },
-    { id: "completed", label: "Completed", icon: CheckCircle2, count: counts.completed },
+  const tabs: { id: TaskFilterTab; label: string; count: number }[] = [
+    { id: "all", label: "All tasks", count: counts.all },
+    { id: "today", label: "Today", count: counts.today },
+    { id: "upcoming", label: "Upcoming", count: counts.upcoming },
+    { id: "overdue", label: "Overdue", count: counts.overdue },
+    { id: "completed", label: "Completed", count: counts.completed },
   ];
 
   return (
-    <div className="space-y-4">
-      {/* 1. Primary Timeline / Status Tabs */}
-      <div className="flex items-center gap-1.5 overflow-x-auto pb-1 scrollbar-none">
+    <section className="space-y-4" aria-label="Find and filter tasks" data-testid="task-filters">
+      <div className="flex min-w-0 gap-5 overflow-x-auto border-b border-border-hairline">
         {tabs.map((tab) => {
-          const Icon = tab.icon;
-          const isActive = currentTab === tab.id;
-
+          const active = currentTab === tab.id;
           return (
             <button
               key={tab.id}
               type="button"
-              id={`filter-tab-${tab.id}`}
+              id={"filter-tab-" + tab.id}
               onClick={() => onTabChange(tab.id)}
-              className={`inline-flex items-center gap-2 whitespace-nowrap rounded-lg px-3.5 py-2 text-xs font-semibold transition-all duration-150 cursor-pointer ${
-                isActive
-                  ? "bg-accent text-accent-foreground shadow-xs"
-                  : "bg-surface text-text-secondary border border-border hover:bg-surface-secondary hover:text-text-primary"
-              }`}
+              aria-pressed={active}
+              className={"-mb-px inline-flex min-h-10 shrink-0 items-center gap-2 border-b-2 px-0.5 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink-primary " + (active
+                ? "border-ink-primary text-ink-primary"
+                : "border-transparent text-ink-muted hover:text-ink-primary")}
             >
-              <Icon
-                className={`h-3.5 w-3.5 ${
-                  isActive ? "text-accent-foreground" : "text-text-muted"
-                }`}
-              />
               <span>{tab.label}</span>
-              <span
-                className={`rounded-full px-1.5 py-0.2 text-[10px] font-bold ${
-                  tab.badgeStyle
-                    ? tab.badgeStyle
-                    : isActive
-                    ? "bg-white/20 text-accent-foreground"
-                    : "bg-surface-muted text-text-muted"
-                }`}
-              >
+              <span className={"tabular-nums text-[11px] " + (tab.id === "overdue" && tab.count > 0 ? "text-accent-terracotta" : "text-ink-muted")}>
                 {tab.count}
               </span>
             </button>
@@ -108,80 +69,69 @@ export function TaskFilters({
         })}
       </div>
 
-      {/* 2. Secondary Toolbar: Search + Category + Priority + Sort */}
-      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-        {/* Search Input */}
-        <div className="relative flex-1 max-w-md">
-          <Search className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-text-muted" />
+      <div className="grid gap-3 lg:grid-cols-[minmax(240px,1fr)_auto] lg:items-center">
+        <div className="relative min-w-0">
+          <label htmlFor="task-search" className="sr-only">Search tasks</label>
+          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-muted" aria-hidden="true" />
           <input
-            type="text"
+            id="task-search"
+            type="search"
             value={searchQuery}
-            onChange={(e) => onSearchChange(e.target.value)}
-            placeholder="Search tasks by title, description or category..."
-            className="w-full rounded-xl border border-border bg-surface pl-9 pr-9 py-2 text-xs text-text-primary placeholder:text-text-muted focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent transition-colors"
+            onChange={(event) => onSearchChange(event.target.value)}
+            placeholder="Search tasks, notes or domains"
+            className="h-10 w-full rounded-md border border-border-hairline bg-surface pl-9 pr-10 text-sm text-ink-primary placeholder:text-ink-muted focus:border-accent-steel focus:outline-none focus:ring-1 focus:ring-accent-steel"
           />
           {searchQuery && (
             <button
               type="button"
               onClick={() => onSearchChange("")}
               aria-label="Clear search query"
-              className="absolute right-2.5 top-1/2 -translate-y-1/2 flex h-5 w-5 items-center justify-center rounded-md text-text-muted hover:text-text-darkest hover:bg-surface-secondary cursor-pointer"
+              className="absolute right-2 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-md text-ink-muted hover:bg-surface-subtle hover:text-ink-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink-primary"
             >
-              <X className="h-3 w-3" />
+              <X className="h-3.5 w-3.5" aria-hidden="true" />
             </button>
           )}
         </div>
 
-        {/* Filter Dropdowns */}
-        <div className="flex flex-wrap items-center gap-2">
-          {/* Category Dropdown */}
-          <div className="relative">
-            <select
-              value={selectedCategory}
-              onChange={(e) => onCategoryChange(e.target.value)}
-              aria-label="Filter by category"
-              className="h-8 rounded-lg border border-border bg-surface pl-2.5 pr-8 text-xs text-text-secondary hover:text-text-primary hover:border-accent/40 focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent cursor-pointer transition-colors"
-            >
-              <option value="all">All Categories</option>
-              {TASK_CATEGORIES.map((cat) => (
-                <option key={cat} value={cat}>
-                  {cat}
-                </option>
-              ))}
-            </select>
-          </div>
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+          <label className="sr-only" htmlFor="task-category-filter">Filter by category</label>
+          <select
+            id="task-category-filter"
+            value={selectedCategory || "all"}
+            onChange={(event) => onCategoryChange(event.target.value === "all" ? "" : event.target.value)}
+            className="h-10 min-w-0 rounded-md border border-border-hairline bg-surface px-3 text-xs text-ink-secondary focus:border-accent-steel focus:outline-none focus:ring-1 focus:ring-accent-steel"
+          >
+            <option value="all">All domains</option>
+            {TASK_CATEGORIES.map((category) => <option key={category} value={category}>{category}</option>)}
+          </select>
 
-          {/* Priority Dropdown */}
-          <div className="relative">
-            <select
-              value={selectedPriority}
-              onChange={(e) => onPriorityChange(e.target.value)}
-              aria-label="Filter by priority"
-              className="h-8 rounded-lg border border-border bg-surface pl-2.5 pr-8 text-xs text-text-secondary hover:text-text-primary hover:border-accent/40 focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent cursor-pointer transition-colors"
-            >
-              <option value="all">All Priorities</option>
-              <option value="high">High Priority</option>
-              <option value="medium">Medium Priority</option>
-              <option value="low">Low Priority</option>
-            </select>
-          </div>
+          <label className="sr-only" htmlFor="task-priority-filter">Filter by priority</label>
+          <select
+            id="task-priority-filter"
+            value={selectedPriority || "all"}
+            onChange={(event) => onPriorityChange(event.target.value === "all" ? "" : event.target.value)}
+            className="h-10 min-w-0 rounded-md border border-border-hairline bg-surface px-3 text-xs text-ink-secondary focus:border-accent-steel focus:outline-none focus:ring-1 focus:ring-accent-steel"
+          >
+            <option value="all">All priorities</option>
+            <option value="high">High priority</option>
+            <option value="medium">Medium priority</option>
+            <option value="low">Low priority</option>
+          </select>
 
-          {/* Sort Dropdown */}
-          <div className="relative">
-            <select
-              value={sortOption}
-              onChange={(e) => onSortChange(e.target.value as TaskSortOption)}
-              aria-label="Sort tasks by"
-              className="h-8 rounded-lg border border-border bg-surface pl-2.5 pr-8 text-xs text-text-secondary hover:text-text-primary hover:border-accent/40 focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent cursor-pointer transition-colors"
-            >
-              <option value="priority-due">Sort: Priority + Due Date</option>
-              <option value="due-date">Sort: Due Date</option>
-              <option value="recent">Sort: Recently Created</option>
-              <option value="effort">Sort: Estimated Effort</option>
-            </select>
-          </div>
+          <label className="sr-only" htmlFor="task-sort">Sort tasks</label>
+          <select
+            id="task-sort"
+            value={sortOption}
+            onChange={(event) => onSortChange(event.target.value as TaskSortOption)}
+            className="col-span-2 h-10 min-w-0 rounded-md border border-border-hairline bg-surface px-3 text-xs text-ink-secondary focus:border-accent-steel focus:outline-none focus:ring-1 focus:ring-accent-steel sm:col-span-1"
+          >
+            <option value="priority-due">Priority + due date</option>
+            <option value="due-date">Due date</option>
+            <option value="recent">Recently created</option>
+            <option value="effort">Estimated effort</option>
+          </select>
         </div>
       </div>
-    </div>
+    </section>
   );
 }

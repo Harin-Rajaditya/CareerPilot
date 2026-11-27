@@ -104,9 +104,10 @@ export default function TasksPage(): React.JSX.Element {
     careerGoal?.roleName ||
     studentProfile?.targetRole ||
     onboardingProfile?.careerGoal?.targetRole ||
-    "Software Development Engineer (SDE)";
+    undefined;
 
   const roadmapTemplate = useMemo(() => {
+    if (!targetRole) return null;
     return getRoadmapTemplate(careerGoal?.roleId, targetRole);
   }, [careerGoal?.roleId, targetRole]);
 
@@ -244,7 +245,7 @@ export default function TasksPage(): React.JSX.Element {
 
   if (!isMounted) {
     return (
-      <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
+      <div className="w-full py-8">
         <div className="animate-pulse space-y-6">
           <div className="h-10 w-1/3 bg-surface-secondary rounded-lg" />
           <div className="h-32 w-full bg-surface-secondary rounded-xl" />
@@ -260,24 +261,24 @@ export default function TasksPage(): React.JSX.Element {
   }
 
   return (
-    <div className="min-h-[calc(100vh-4rem)] bg-background">
+    <div className="w-full space-y-6 py-7">
       {/* Toast Feedback */}
       {toast && (
         <div
           role="status"
           aria-live="polite"
-          className="fixed bottom-6 right-6 z-50 flex items-center gap-2.5 rounded-xl border border-border bg-surface-dark px-4 py-3 text-sm font-medium text-surface shadow-lg transition-all animate-in fade-in slide-in-from-bottom-4"
+          className="fixed bottom-6 right-6 z-50 flex items-center gap-2.5 rounded-md border border-border-hairline bg-surface px-4 py-3 text-sm font-medium text-ink-primary transition-all animate-in fade-in slide-in-from-bottom-4"
         >
           {toast.type === "success" ? (
-            <CheckCircle2 className="h-4 w-4 text-emerald-400 shrink-0" />
+            <CheckCircle2 className="h-4 w-4 text-accent-sage shrink-0" />
           ) : (
-            <Sparkles className="h-4 w-4 text-brand-purple-light shrink-0" />
+            <Sparkles className="h-4 w-4 text-accent-steel shrink-0" />
           )}
           <span>{toast.message}</span>
         </div>
       )}
 
-      <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8 space-y-8">
+      <div className="space-y-6">
         {/* Task Header */}
         <TaskHeader
           onOpenCreateModal={handleOpenCreateModal}
@@ -328,7 +329,7 @@ export default function TasksPage(): React.JSX.Element {
               onAddTask={handleOpenCreateModal}
             />
           ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            <div className="divide-y divide-border-hairline border-y border-border-hairline bg-surface" data-testid="task-list">
               {sortedTasks.map((task) => (
                 <TaskCard
                   key={task.id}

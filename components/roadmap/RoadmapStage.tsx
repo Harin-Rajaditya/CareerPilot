@@ -1,14 +1,7 @@
 import React, { useState } from "react";
-import {
-  CheckCircle2,
-  ChevronDown,
-  ChevronUp,
-  Clock,
-  Layers,
-} from "lucide-react";
-import { DerivedRoadmapStage, DerivedRoadmapNode } from "@/types";
+import { CheckCircle2, ChevronDown, ChevronUp, Clock } from "lucide-react";
+import type { DerivedRoadmapStage, DerivedRoadmapNode } from "@/types";
 import { RoadmapNode } from "./RoadmapNode";
-import { ProgressBar } from "@/components/ui/ProgressBar";
 
 interface RoadmapStageProps {
   stage: DerivedRoadmapStage;
@@ -29,91 +22,71 @@ export function RoadmapStage({
   onQuickStart,
   defaultExpanded = true,
 }: RoadmapStageProps): React.JSX.Element {
-  const [isExpanded, setIsExpanded] = useState<boolean>(defaultExpanded);
-
-  const isStageFullyComplete =
-    stage.totalCount > 0 && stage.completedCount === stage.totalCount;
+  const [isExpanded, setIsExpanded] = useState(defaultExpanded);
+  const isComplete = stage.totalCount > 0 && stage.completedCount === stage.totalCount;
 
   return (
-    <div className="rounded-2xl border border-border bg-surface shadow-2xs overflow-hidden transition-all duration-200">
-      {/* Stage Header Accordion Button */}
+    <section className="border-b border-border-hairline py-5 first:pt-3 last:border-b-0">
       <button
         type="button"
-        onClick={() => setIsExpanded(!isExpanded)}
-        className="w-full text-left p-5 sm:p-6 flex flex-col md:flex-row md:items-center md:justify-between gap-4 bg-surface hover:bg-surface-secondary/40 transition-colors cursor-pointer"
+        onClick={() => setIsExpanded((expanded) => !expanded)}
+        aria-expanded={isExpanded}
+        className="grid w-full grid-cols-[42px_minmax(0,1fr)_auto] items-center gap-3 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink-primary sm:gap-4"
       >
-        <div className="flex items-start gap-4">
-          {/* Stage Number / Completion Badge */}
-          <div
-            className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl font-bold text-sm ${
-              isStageFullyComplete
-                ? "bg-success-lightest text-success border border-success/30"
-                : stage.progress > 0
-                ? "bg-accent-muted text-accent border border-accent/30"
-                : "bg-surface-secondary text-text-muted border border-border"
-            }`}
-          >
-            {isStageFullyComplete ? (
-              <CheckCircle2 className="h-5 w-5 text-success" />
-            ) : (
-              `0${stage.stageNumber}`
-            )}
-          </div>
+        <span
+          className={"flex h-10 w-10 items-center justify-center rounded-md border font-display text-sm font-semibold tabular-nums " + (isComplete
+            ? "border-accent-sage/30 bg-accent-sage-subtle text-accent-sage"
+            : stage.progress > 0
+              ? "border-accent-steel/25 bg-accent-steel-subtle text-accent-steel"
+              : "border-border-hairline bg-surface text-ink-muted")}
+        >
+          {isComplete ? <CheckCircle2 className="h-5 w-5" aria-label="Stage complete" /> : String(stage.stageNumber).padStart(2, "0")}
+        </span>
 
-          <div>
-            <div className="flex items-center gap-2">
-              <span className="text-xs font-bold uppercase tracking-wider text-text-muted">
-                Stage 0{stage.stageNumber}
-              </span>
-              {isStageFullyComplete && (
-                <span className="inline-flex items-center rounded-md bg-success-lightest px-2 py-0.2 text-[10px] font-bold text-success-foreground border border-success/20">
-                  Stage Mastered
-                </span>
-              )}
-            </div>
-            <h3 className="text-base sm:text-lg font-bold text-text-darkest mt-0.5">
-              {stage.title}
-            </h3>
-            <p className="mt-1 text-xs text-text-secondary max-w-2xl leading-relaxed">
-              {stage.description}
-            </p>
-          </div>
-        </div>
+        <span className="min-w-0">
+          <span className="flex flex-wrap items-center gap-2">
+            <span className="font-micro text-ink-muted">STAGE {String(stage.stageNumber).padStart(2, "0")}</span>
+            {isComplete && <span className="text-[10px] font-semibold uppercase tracking-wider text-accent-sage">Completed</span>}
+          </span>
+          <span className="mt-1 block font-display text-base font-semibold tracking-[-0.02em] text-ink-primary sm:text-lg">
+            {stage.title}
+          </span>
+          <span className="mt-1 block max-w-3xl text-xs leading-relaxed text-ink-secondary">
+            {stage.description}
+          </span>
+        </span>
 
-        {/* Right side: Progress Bar & Toggle Indicator */}
-        <div className="flex items-center justify-between md:justify-end gap-6 pt-3 md:pt-0 border-t md:border-t-0 border-border-light">
-          <div className="w-40 sm:w-48 text-right">
-            <div className="flex items-center justify-between text-xs mb-1.5">
-              <span className="text-text-muted flex items-center gap-1 text-[11px]">
-                <Clock className="h-3 w-3" />
-                {stage.estimatedHours} hrs
-              </span>
-              <span className="font-bold text-text-primary text-[11px]">
-                {stage.completedCount} / {stage.totalCount} completed
-              </span>
-            </div>
-            <ProgressBar
-              value={stage.progress}
-              size="sm"
-              color={isStageFullyComplete ? "success" : stage.progress > 0 ? "accent" : "info"}
-            />
-          </div>
-
-          <div className="flex h-8 w-8 items-center justify-center rounded-lg border border-border-light bg-surface-secondary text-text-muted">
-            {isExpanded ? (
-              <ChevronUp className="h-4 w-4" />
-            ) : (
-              <ChevronDown className="h-4 w-4" />
-            )}
-          </div>
-        </div>
+        <span className="flex shrink-0 items-center gap-3 sm:gap-5">
+          <span className="hidden text-right sm:block">
+            <span className="block font-display text-sm font-semibold tabular-nums text-ink-primary">
+              {stage.completedCount}/{stage.totalCount}
+            </span>
+            <span className="mt-0.5 block text-[10px] text-ink-muted">milestones</span>
+          </span>
+          <span className="flex h-8 w-8 items-center justify-center rounded-md text-ink-muted">
+            {isExpanded ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
+          </span>
+        </span>
       </button>
 
-      {/* Stage Nodes Body */}
+      <div className="ml-[54px] mt-3 flex items-center gap-3 sm:ml-[58px]">
+        <div className="h-1 min-w-0 flex-1 overflow-hidden rounded-full bg-surface-subtle">
+          <div
+            className={"h-full rounded-full " + (isComplete ? "bg-accent-sage" : "bg-accent-steel")}
+            style={{ width: stage.progress + "%" }}
+          />
+        </div>
+        <span className="shrink-0 text-[11px] tabular-nums text-ink-muted">{stage.progress}%</span>
+        <span className="hidden shrink-0 items-center gap-1 text-[11px] text-ink-muted md:inline-flex">
+          <Clock className="h-3 w-3" aria-hidden="true" />
+          {stage.estimatedHours} hrs
+        </span>
+      </div>
+
       {isExpanded && (
-        <div className="p-5 sm:p-6 pt-2 sm:pt-2 border-t border-border-light bg-surface-secondary/20">
+        <div className="ml-[54px] mt-4 border-t border-border-hairline sm:ml-[58px]" data-testid={"roadmap-stage-" + stage.stageNumber}>
           {filteredNodes.length > 0 ? (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            <div className="divide-y divide-border-hairline">
               {filteredNodes.map((node) => (
                 <RoadmapNode
                   key={node.id}
@@ -126,13 +99,12 @@ export function RoadmapStage({
               ))}
             </div>
           ) : (
-            <div className="py-6 text-center text-xs text-text-muted bg-surface rounded-xl border border-dashed border-border">
-              <Layers className="h-4 w-4 mx-auto mb-1 text-text-muted" />
-              <span>No milestones in Stage {stage.stageNumber} match the current filter.</span>
-            </div>
+            <p className="py-4 text-xs leading-relaxed text-ink-muted">
+              No milestones in this stage match the selected filter.
+            </p>
           )}
         </div>
       )}
-    </div>
+    </section>
   );
 }

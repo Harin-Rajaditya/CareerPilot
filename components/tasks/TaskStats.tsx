@@ -1,7 +1,6 @@
 import React from "react";
-import { CheckCircle2, Clock, AlertTriangle, Flame, Calendar, Target } from "lucide-react";
-import { ProgressBar } from "@/components/ui/ProgressBar";
-import { TaskStatistics } from "@/types";
+import { CheckCircle2, Clock, AlertTriangle, Flame } from "lucide-react";
+import type { TaskStatistics } from "@/types";
 import { formatEstimatedMinutes } from "@/lib/tasks";
 
 interface TaskStatsProps {
@@ -9,134 +8,76 @@ interface TaskStatsProps {
 }
 
 export function TaskStats({ stats }: TaskStatsProps): React.JSX.Element {
-  const completionPercentage =
-    stats.total > 0 ? Math.round((stats.completed / stats.total) * 100) : 0;
+  const percentage = stats.total > 0 ? Math.round((stats.completed / stats.total) * 100) : 0;
+  const metrics = [
+    { label: "Total", value: stats.total, tone: "text-ink-primary" },
+    { label: "Completed", value: stats.completed, tone: "text-accent-sage" },
+    { label: "In progress", value: stats.inProgress, tone: "text-accent-steel" },
+    { label: "High priority", value: stats.highPriority, tone: "text-accent-terracotta" },
+    { label: "Overdue", value: stats.overdue, tone: stats.overdue > 0 ? "text-accent-terracotta" : "text-ink-primary" },
+  ];
 
   return (
-    <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-      {/* 1. Overall Task Progress card */}
-      <div className="rounded-2xl border border-border bg-surface p-5 shadow-2xs md:col-span-2 flex flex-col justify-between">
+    <section className="border-b border-border-hairline pb-5" aria-label="Task execution summary" data-testid="task-statistics">
+      <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <div className="flex items-center justify-between mb-2">
-            <span className="text-xs font-semibold uppercase tracking-wider text-text-muted flex items-center gap-1.5">
-              <Target className="h-3.5 w-3.5 text-accent" />
-              Preparation Progress
-            </span>
-            <span className="text-base font-bold text-accent">
-              {completionPercentage}%
-            </span>
-          </div>
-
-          <ProgressBar
-            value={completionPercentage}
-            size="md"
-            color="accent"
-          />
-
-          <div className="mt-4 flex flex-wrap items-center gap-4 text-xs text-text-secondary">
-            <div className="flex items-center gap-1.5">
-              <CheckCircle2 className="h-4 w-4 text-success" />
-              <span>
-                <strong className="text-text-primary font-semibold">
-                  {stats.completed}
-                </strong>{" "}
-                of {stats.total} tasks completed
-              </span>
-            </div>
-            <span className="text-border">•</span>
-            <div>
-              <span>
-                <strong className="text-text-primary font-semibold">
-                  {stats.remaining}
-                </strong>{" "}
-                remaining
-              </span>
-            </div>
-            {stats.totalEstimatedMinutes > 0 && (
-              <>
-                <span className="text-border">•</span>
-                <div className="flex items-center gap-1.5">
-                  <Clock className="h-3.5 w-3.5 text-info" />
-                  <span>
-                    {formatEstimatedMinutes(stats.completedMinutes)} /{" "}
-                    {formatEstimatedMinutes(stats.totalEstimatedMinutes)}
-                  </span>
-                </div>
-              </>
-            )}
-          </div>
-        </div>
-
-        {stats.todayTotal > 0 && (
-          <div className="mt-4 pt-3 border-t border-border-light flex items-center justify-between text-xs">
-            <span className="text-text-muted flex items-center gap-1.5">
-              <Calendar className="h-3.5 w-3.5 text-accent" />
-              Today's Execution Target:
-            </span>
-            <span className="font-semibold text-text-primary">
-              {stats.todayCompleted} of {stats.todayTotal} done ({stats.todayPercentage}%)
-            </span>
-          </div>
-        )}
-      </div>
-
-      {/* 2. High Priority Focus */}
-      <div className="rounded-2xl border border-border bg-surface p-5 shadow-2xs flex flex-col justify-between">
-        <div className="flex items-center justify-between">
-          <span className="text-xs font-semibold uppercase tracking-wider text-text-muted">
-            High Priority
-          </span>
-          <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-danger-lightest text-danger">
-            <Flame className="h-4 w-4" />
-          </div>
-        </div>
-        <div className="mt-3">
-          <div className="text-2xl font-bold text-text-darkest">
-            {stats.highPriority}
-          </div>
-          <p className="mt-1 text-xs text-text-secondary leading-normal">
-            Critical tasks requiring immediate focus today.
+          <p className="font-micro text-ink-muted">EXECUTION SUMMARY</p>
+          <p className="mt-1 text-sm text-ink-secondary">
+            <strong className="font-semibold tabular-nums text-ink-primary">{stats.completed}</strong> of{" "}
+            <strong className="font-semibold tabular-nums text-ink-primary">{stats.total}</strong> tasks completed
           </p>
         </div>
+        <div className="text-right">
+          <span className="font-display text-2xl font-semibold tabular-nums tracking-[-0.03em] text-ink-primary">
+            {percentage}%
+          </span>
+          {stats.totalEstimatedMinutes > 0 && (
+            <p className="mt-0.5 text-[11px] text-ink-muted">
+              {formatEstimatedMinutes(stats.completedMinutes)} of {formatEstimatedMinutes(stats.totalEstimatedMinutes)} estimated
+            </p>
+          )}
+        </div>
       </div>
 
-      {/* 3. Overdue / Due Alert */}
       <div
-        className={`rounded-2xl border p-5 shadow-2xs flex flex-col justify-between transition-colors ${
-          stats.overdue > 0
-            ? "border-warning/40 bg-warning-lightest/20"
-            : "border-border bg-surface"
-        }`}
+        className="mt-3 h-1.5 overflow-hidden rounded-full bg-surface-subtle"
+        role="progressbar"
+        aria-label="Task completion"
+        aria-valuemin={0}
+        aria-valuemax={100}
+        aria-valuenow={percentage}
       >
-        <div className="flex items-center justify-between">
-          <span className="text-xs font-semibold uppercase tracking-wider text-text-muted">
-            Overdue
-          </span>
-          <div
-            className={`flex h-7 w-7 items-center justify-center rounded-lg ${
-              stats.overdue > 0
-                ? "bg-warning-lightest text-warning-foreground"
-                : "bg-surface-secondary text-text-muted"
-            }`}
-          >
-            <AlertTriangle className="h-4 w-4" />
-          </div>
-        </div>
-        <div className="mt-3">
-          <div
-            className={`text-2xl font-bold ${
-              stats.overdue > 0 ? "text-warning-foreground" : "text-text-darkest"
-            }`}
-          >
-            {stats.overdue}
-          </div>
-          <p className="mt-1 text-xs text-text-secondary leading-normal">
-            {stats.overdue > 0
-              ? "Overdue milestones needing catch-up action."
-              : "All preparation deadlines are on schedule."}
-          </p>
-        </div>
+        <div className="h-full rounded-full bg-accent-sage transition-[width]" style={{ width: percentage + "%" }} />
       </div>
-    </div>
+
+      <div className="mt-4 grid grid-cols-2 divide-x divide-y divide-border-hairline border-y border-border-hairline sm:grid-cols-5 sm:divide-y-0">
+        {metrics.map((metric, index) => {
+          const icon = index === 1
+            ? <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
+            : index === 2
+              ? <Clock className="h-3.5 w-3.5" aria-hidden="true" />
+              : index === 3
+                ? <Flame className="h-3.5 w-3.5" aria-hidden="true" />
+                : index === 4
+                  ? <AlertTriangle className="h-3.5 w-3.5" aria-hidden="true" />
+                  : null;
+
+          return (
+            <div key={metric.label} className={"min-w-0 py-3 " + (index % 2 === 0 ? "pl-0 pr-3" : "px-3") + (index >= 2 ? " sm:px-3" : "")}>
+              <p className="text-[10px] font-semibold uppercase tracking-[0.08em] text-ink-muted">{metric.label}</p>
+              <p className={"mt-1 flex items-center gap-1.5 font-display text-xl font-semibold tabular-nums " + metric.tone}>
+                {icon}{metric.value}
+              </p>
+            </div>
+          );
+        })}
+      </div>
+
+      {stats.todayTotal > 0 && (
+        <p className="mt-3 text-xs text-ink-secondary">
+          Today: <strong className="font-semibold tabular-nums text-ink-primary">{stats.todayCompleted} of {stats.todayTotal}</strong> due tasks completed ({stats.todayPercentage}%).
+        </p>
+      )}
+    </section>
   );
 }

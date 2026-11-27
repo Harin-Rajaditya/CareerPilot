@@ -1,18 +1,7 @@
 import React from "react";
 import Link from "next/link";
-import {
-  Check,
-  Clock,
-  Calendar,
-  Compass,
-  AlertTriangle,
-  Play,
-  RotateCcw,
-  Edit2,
-  Trash2,
-  ChevronRight,
-} from "lucide-react";
-import { PreparationTask, RoadmapTemplate } from "@/types";
+import { Check, Clock, Calendar, Compass, Play, RotateCcw, Edit2, Trash2, ArrowUpRight } from "lucide-react";
+import type { PreparationTask, RoadmapTemplate } from "@/types";
 import { TaskPriorityBadge } from "./TaskPriorityBadge";
 import { formatDueDate, formatEstimatedMinutes, findRoadmapNodeById } from "@/lib/tasks";
 
@@ -39,214 +28,134 @@ export function TaskCard({
 }: TaskCardProps): React.JSX.Element {
   const isCompleted = task.status === "completed";
   const isInProgress = task.status === "in-progress";
-
-  const dueDateInfo = formatDueDate(task.dueDate);
-  const formattedEffort = formatEstimatedMinutes(task.estimatedMinutes);
-
+  const dueInfo = formatDueDate(task.dueDate);
+  const dueStyle = !isCompleted && dueInfo.isOverdue
+    ? "text-accent-terracotta"
+    : dueInfo.isToday && !isCompleted
+      ? "text-accent-steel"
+      : "text-ink-muted";
+  const effort = formatEstimatedMinutes(task.estimatedMinutes);
   const roadmapNode = findRoadmapNodeById(task.roadmapNodeId, roadmapTemplate);
 
   return (
-    <div
-      onClick={() => onSelect(task)}
-      className={`group relative flex flex-col justify-between rounded-xl border p-4 transition-all duration-150 cursor-pointer ${
-        isCompleted
-          ? "border-border/60 bg-surface/60 opacity-80 hover:opacity-100 hover:border-border"
-          : isInProgress
-          ? "border-accent/40 bg-accent-muted/5 hover:border-accent hover:shadow-xs"
-          : "border-border bg-surface hover:border-border-dark hover:shadow-xs"
-      }`}
+    <article
+      className="grid min-w-0 grid-cols-1 gap-3 py-4 transition-colors hover:bg-surface-subtle/40 sm:grid-cols-[minmax(0,1fr)_150px_100px_auto] sm:items-center sm:gap-4 sm:px-3"
+      data-testid={"task-row-" + task.id}
+      data-task-status={task.status}
     >
-      <div>
-        {/* Top Meta Row: Checkbox + Priority + Due Date */}
-        <div className="flex items-start justify-between gap-3 mb-2.5">
-          <div className="flex items-start gap-3 min-w-0">
-            {/* Status toggle button */}
-            <button
-              type="button"
-              onClick={(e) => {
-                e.stopPropagation();
-                if (isCompleted) {
-                  onReopen(task, e);
-                } else {
-                  onComplete(task, e);
-                }
-              }}
-              aria-label={isCompleted ? "Mark task as incomplete" : "Mark task as completed"}
-              className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-md border transition-all duration-150 cursor-pointer ${
-                isCompleted
-                  ? "border-success bg-success text-white shadow-2xs"
-                  : isInProgress
-                  ? "border-accent bg-accent-muted text-accent hover:bg-accent hover:text-white"
-                  : "border-border-dark bg-surface hover:border-accent hover:bg-accent-muted/20"
-              }`}
-            >
-              {isCompleted ? (
-                <Check className="h-3.5 w-3.5 stroke-[3]" />
-              ) : isInProgress ? (
-                <span className="h-2 w-2 rounded-full bg-accent" />
-              ) : null}
-            </button>
+      <div className="flex min-w-0 items-start gap-3">
+        <button
+          type="button"
+          onClick={(event) => {
+            event.stopPropagation();
+            if (isCompleted) onReopen(task, event);
+            else onComplete(task, event);
+          }}
+          aria-label={isCompleted ? "Mark " + task.title + " as incomplete" : "Mark " + task.title + " as completed"}
+          aria-pressed={isCompleted}
+          className={"mt-0.5 flex h-11 w-11 shrink-0 items-center justify-center rounded-md border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink-primary sm:h-8 sm:w-8 " + (isCompleted
+            ? "border-accent-sage bg-accent-sage text-white"
+            : "border-border-hairline bg-surface text-transparent hover:border-accent-sage hover:text-accent-sage")}
+        >
+          {isCompleted && <Check className="h-4 w-4 stroke-[2.5]" aria-hidden="true" />}
+        </button>
 
-            {/* Title and Category */}
-            <div className="min-w-0">
-              <h3
-                className={`text-sm font-semibold transition-colors line-clamp-2 ${
-                  isCompleted
-                    ? "text-text-muted line-through"
-                    : "text-text-darkest group-hover:text-accent"
-                }`}
+        <div className="min-w-0 flex-1">
+          <button
+            type="button"
+            onClick={() => onSelect(task)}
+            className={"block max-w-full text-left text-sm font-semibold leading-snug underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink-primary " + (isCompleted ? "text-ink-muted line-through" : "text-ink-primary")}
+          >
+            {task.title}
+          </button>
+          {task.description && (
+            <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-ink-secondary">
+              {task.description}
+            </p>
+          )}
+          <div className="mt-2 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[11px] text-ink-muted">
+            <span>{task.category}</span>
+            {effort && (
+              <span className="inline-flex items-center gap-1">
+                <Clock className="h-3 w-3" aria-hidden="true" />
+                {effort}
+              </span>
+            )}
+            {roadmapNode && task.roadmapNodeId && (
+              <Link
+                href={"/roadmap?node=" + encodeURIComponent(task.roadmapNodeId)}
+                onClick={(event) => event.stopPropagation()}
+                className="inline-flex items-center gap-1 text-accent-steel underline-offset-2 hover:underline"
               >
-                {task.title}
-              </h3>
-
-              {task.description && (
-                <p className="mt-1 text-xs text-text-secondary line-clamp-2 leading-relaxed">
-                  {task.description}
-                </p>
-              )}
-            </div>
-          </div>
-
-          <div className="shrink-0 flex items-center gap-1.5">
-            <TaskPriorityBadge priority={task.priority} />
-          </div>
-        </div>
-
-        {/* Badges / Meta row */}
-        <div className="mt-3 flex flex-wrap items-center gap-2 text-[11px]">
-          {/* Category */}
-          <span className="inline-flex items-center rounded-md bg-surface-secondary border border-border px-2 py-0.5 text-text-secondary font-medium">
-            {task.category}
-          </span>
-
-          {/* Status badge if in progress */}
-          {isInProgress && (
-            <span className="inline-flex items-center gap-1 rounded-md bg-accent-muted px-2 py-0.5 text-accent font-semibold border border-accent/20">
-              <span className="relative flex h-1.5 w-1.5">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-accent opacity-75"></span>
-                <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-accent"></span>
-              </span>
-              <span>In Progress</span>
-            </span>
-          )}
-
-          {/* Due date badge */}
-          {task.dueDate && (
-            <span
-              className={`inline-flex items-center gap-1 rounded-md px-2 py-0.5 font-medium border ${
-                dueDateInfo.isOverdue
-                  ? "bg-danger-lightest text-danger border-danger/20"
-                  : dueDateInfo.isToday
-                  ? "bg-accent-muted text-accent border-accent/20 font-semibold"
-                  : "bg-surface-secondary text-text-muted border-border"
-              }`}
-            >
-              {dueDateInfo.isOverdue ? (
-                <AlertTriangle className="h-3 w-3" />
-              ) : (
-                <Calendar className="h-3 w-3" />
-              )}
-              <span>{dueDateInfo.label}</span>
-            </span>
-          )}
-
-          {/* Estimated minutes */}
-          {formattedEffort && (
-            <span className="inline-flex items-center gap-1 text-text-muted">
-              <Clock className="h-3 w-3" />
-              <span>{formattedEffort}</span>
-            </span>
-          )}
-
-          {/* Connected Roadmap milestone chip */}
-          {task.roadmapNodeId && (
-            <Link
-              href={`/roadmap?node=${task.roadmapNodeId}`}
-              onClick={(e) => e.stopPropagation()}
-              className="inline-flex items-center gap-1 rounded-md bg-info-lightest/40 text-info border border-info/30 px-2 py-0.5 text-[11px] font-medium hover:underline hover:bg-info-lightest transition-colors"
-            >
-              <Compass className="h-3 w-3" />
-              <span>Milestone</span>
-            </Link>
-          )}
-
-          {/* Roadmap Association */}
-          {roadmapNode && (
-            <span className="inline-flex items-center gap-1 rounded-md bg-info-lightest text-info-foreground border border-info/20 px-2 py-0.5 font-medium">
-              <Compass className="h-3 w-3 text-info" />
-              <span className="truncate max-w-[140px] sm:max-w-[200px]">
+                <Compass className="h-3 w-3" aria-hidden="true" />
                 {roadmapNode.title}
-              </span>
-            </span>
-          )}
+              </Link>
+            )}
+          </div>
         </div>
       </div>
 
-      {/* Bottom Footer Actions */}
-      <div className="mt-3.5 flex items-center justify-between pt-3 border-t border-border-light text-xs">
-        <div className="flex items-center gap-2">
-          {/* Quick Action: Start */}
-          {!isCompleted && !isInProgress && (
-            <button
-              type="button"
-              onClick={(e) => {
-                e.stopPropagation();
-                onStart(task, e);
-              }}
-              className="inline-flex items-center gap-1 rounded-md bg-surface-secondary px-2 py-1 text-[11px] font-semibold text-text-primary hover:bg-accent-muted hover:text-accent transition-colors cursor-pointer"
-            >
-              <Play className="h-3 w-3" />
-              <span>Start</span>
-            </button>
-          )}
-
-          {/* Quick Action: Reopen */}
-          {isCompleted && (
-            <button
-              type="button"
-              onClick={(e) => {
-                e.stopPropagation();
-                onReopen(task, e);
-              }}
-              className="inline-flex items-center gap-1 text-[11px] font-semibold text-text-secondary hover:text-accent transition-colors cursor-pointer"
-            >
-              <RotateCcw className="h-3 w-3" />
-              <span>Reopen</span>
-            </button>
-          )}
-
-          {/* Edit */}
-          <button
-            type="button"
-            onClick={(e) => {
-              e.stopPropagation();
-              onEdit(task, e);
-            }}
-            aria-label={`Edit task ${task.title}`}
-            className="flex h-6 w-6 items-center justify-center rounded-md text-text-muted hover:bg-surface-secondary hover:text-text-primary transition-colors cursor-pointer"
-          >
-            <Edit2 className="h-3.5 w-3.5" />
-          </button>
-
-          {/* Delete */}
-          <button
-            type="button"
-            onClick={(e) => {
-              e.stopPropagation();
-              onDelete(task, e);
-            }}
-            aria-label={`Delete task ${task.title}`}
-            className="flex h-6 w-6 items-center justify-center rounded-md text-text-muted hover:bg-danger-lightest hover:text-danger transition-colors cursor-pointer"
-          >
-            <Trash2 className="h-3.5 w-3.5" />
-          </button>
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 sm:block">
+        <div className="flex items-center gap-1.5 text-xs">
+          {task.dueDate && <Calendar className="h-3.5 w-3.5 text-ink-muted" aria-hidden="true" />}
+          <span className={"font-medium " + dueStyle}>
+            {task.dueDate ? dueInfo.label : "No due date"}
+          </span>
         </div>
-
-        <div className="flex items-center text-[11px] font-semibold text-text-muted group-hover:text-accent transition-colors">
-          <span>Details</span>
-          <ChevronRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
-        </div>
+        {isInProgress && <span className="mt-1 inline-block text-[10px] font-semibold uppercase tracking-[0.08em] text-accent-steel">In progress</span>}
+        {isCompleted && <span className="mt-1 inline-block text-[10px] font-semibold uppercase tracking-[0.08em] text-accent-sage">Completed</span>}
       </div>
-    </div>
+
+      <div className="flex items-center gap-2 sm:justify-start">
+        <TaskPriorityBadge priority={task.priority} />
+      </div>
+
+      <div className="flex items-center gap-1 border-t border-border-hairline pt-2 sm:border-0 sm:pt-0 sm:justify-end">
+        {!isCompleted && !isInProgress && (
+          <button
+            type="button"
+            onClick={(event) => onStart(task, event)}
+            className="inline-flex min-h-11 items-center gap-1 rounded-md px-2.5 py-1.5 text-xs font-semibold text-ink-secondary hover:bg-accent-steel-subtle hover:text-ink-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink-primary sm:min-h-8"
+          >
+            <Play className="h-3.5 w-3.5" aria-hidden="true" />
+            Start
+          </button>
+        )}
+        {isCompleted && (
+          <button
+            type="button"
+            onClick={(event) => onReopen(task, event)}
+            className="inline-flex min-h-11 items-center gap-1 rounded-md px-2 py-1.5 text-xs font-semibold text-ink-muted hover:bg-surface-subtle hover:text-ink-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink-primary sm:min-h-8"
+          >
+            <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+            Reopen
+          </button>
+        )}
+        <button
+          type="button"
+          onClick={(event) => onEdit(task, event)}
+          aria-label={"Edit task " + task.title}
+          className="flex h-11 w-11 items-center justify-center rounded-md text-ink-muted hover:bg-surface-subtle hover:text-ink-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink-primary sm:h-8 sm:w-8"
+        >
+          <Edit2 className="h-3.5 w-3.5" aria-hidden="true" />
+        </button>
+        <button
+          type="button"
+          onClick={(event) => onDelete(task, event)}
+          aria-label={"Delete task " + task.title}
+          className="flex h-11 w-11 items-center justify-center rounded-md text-ink-muted hover:bg-accent-terracotta/10 hover:text-accent-terracotta focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink-primary sm:h-8 sm:w-8"
+        >
+          <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+        </button>
+        <button
+          type="button"
+          onClick={() => onSelect(task)}
+          aria-label={"View task details for " + task.title}
+          className="flex h-11 w-11 items-center justify-center rounded-md text-ink-muted hover:bg-surface-subtle hover:text-ink-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink-primary sm:h-8 sm:w-8"
+        >
+          <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+        </button>
+      </div>
+    </article>
   );
 }
