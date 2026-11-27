@@ -289,23 +289,31 @@ Editorial design avoids aggressively rounded "pill" surfaces on large containers
 
 ## 20. Implementation Status Tracker
 
-- [x] **Stage 1 (Completed)**:
-  - Global CSS tokens configured in `app/globals.css` with `@theme`.
-  - Next.js self-hosted font loading with Manrope (600/700) and Inter (400/500/600) in `app/layout.tsx`.
-  - Tabular figures utility (`.tabular-nums`), display font (`.font-display`), and micro-labels (`.font-micro`) active.
-  - Page-level heading rule (`main h1`) enforcing Manrope display typography with `-0.025em` tracking.
-  - Backward compatibility aliases in place for existing UI components during migration.
-- [x] **Stage 2 (Completed)**:
-  - Route-group architecture: `app/(public)/layout.tsx` for Landing & Onboarding, `app/(workspace)/layout.tsx` for core workspaces.
-  - Root Server Component layout with self-hosted font variables and zero global navigation coupling.
-  - Editorial Navbar (56px, `bg-surface`, hairline border, `max-w-[1120px]`, `print:hidden`).
-  - Text-based brand mark `C. CareerPilot` linking to `/dashboard`.
-  - 7 primary destinations with segment-aware active states, 2px charcoal underline, and zero layout shift.
-  - Adjacent native `<details>/<summary>` Progress dropdown exposing Progress Overview and Achievements.
-  - Accessible native HTML `<dialog>` Mobile Navigation Sheet with backdrop dismissal, keyboard trapping, Escape handling, and scroll lock.
-  - Editorial Footer with two/four-column responsive layout, local-first notice, and external roadmap.sh reference.
-- [ ] **Stage 3 (Planned)**: Dashboard Command Center redesign.
-- [ ] **Stage 4 (Planned)**: Roadmap & Milestone Engine redesign.
-- [ ] **Stage 5 (Planned)**: Tasks & Skills workspaces redesign.
-- [ ] **Stage 6 (Planned)**: Readiness & Progress Intelligence workspaces redesign.
-- [ ] **Stage 7 (Planned)**: Profile, Achievements, and Printable Dossier redesign.
+- [x] **Stage 1 — Design System**:
+  - Global CSS semantic tokens configured in `app/globals.css` with Tailwind v4 `@theme`.
+  - Self-hosted Next.js font loading: Manrope (600/700) and Inter (400/500/600).
+  - Tabular figures, display typography, micro-label utility, page-level H1 typography, and backward-compatible semantic aliases verified.
+  - Authoritative design rules documented in this file.
+
+- [x] **Stage 2 — Application Shell & Navigation**:
+  - Public and workspace route-group layouts separate landing/onboarding from the CareerPilot workspace without changing public URLs.
+  - Root layout remains a Server Component with self-hosted font variables.
+  - Editorial 56px top Navbar, brand link, seven primary destinations, segment-aware active states, and Progress/Achievements grouping.
+  - Native HTML `<dialog>` mobile navigation with focus containment/restoration, Escape and backdrop dismissal, and scroll locking.
+  - Original Footer content preserved with semantic design-token compatibility, 1120px shell alignment, and print hiding.
+
+- [x] **Stage 3 — Dashboard Command Center**:
+  - Replaced the repeated four-metric/card composition with an editorial overview and two distinct primary metrics: Preparation Progress and Placement Readiness.
+  - Added prioritized actions using the existing readiness recommendation engine, with no duplicate recommendation-scoring logic.
+  - Preserved direct active-task completion/reopen controls and existing deep links.
+  - Added compact roadmap focus using only in-progress or available, unlocked milestones.
+  - Added assessed-only skill gap focus; unassessed template defaults are not presented as student deficiencies.
+  - Added recent meaningful activity with source-backed timestamps and module links.
+  - Added missing-target-role behavior: do not invent a default SDE target or display a fallback readiness number before a career goal is selected.
+  - Preserved `careerpilot:v1:state`, existing calculation engines, route behavior, and task mutations.
+
+- [ ] **Stage 4 — Roadmap and Tasks**: Redesign the learning journey and task workbench presentation.
+- [ ] **Stage 5 — Skills and Readiness**: Redesign the competency matrix and diagnostic readiness report.
+- [ ] **Stage 6 — Progress and Achievements**: Redesign preparation analytics, history, and recognition archive.
+- [ ] **Stage 7 — Profile, Report, and Landing**: Refine the remaining public and workspace experiences.
+- [ ] **Stage 8 — Quality Pass**: Full responsive, accessibility, performance, and functional regression audit.

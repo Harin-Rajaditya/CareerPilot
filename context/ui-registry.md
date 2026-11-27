@@ -101,10 +101,19 @@ Before building a component:
 - `AchievementCard` (`components/achievements/AchievementCard.tsx`): Individual achievement card with icon, title, description, criteria, and earned date.
 - `AchievementEmptyState` (`components/achievements/AchievementEmptyState.tsx`): Empty state for achievement filters.
 
+### Dashboard (`components/dashboard/`)
+- `DashboardMetric` (`components/dashboard/DashboardSections.tsx`): Editorial metric link for Preparation Progress or Placement Readiness, with tabular values, semantic status text, coverage context, and a compact linear indicator.
+- `PriorityActionsSection` (`components/dashboard/DashboardSections.tsx`): Displays up to three existing readiness-engine recommendations with validated deep links; shows career-goal setup guidance when no target role exists.
+- `ActiveTasksSection` (`components/dashboard/DashboardSections.tsx`): Compact active-task list preserving the existing complete/reopen interaction, due-date context, and task/roadmap deep links.
+- `RoadmapFocusSection` (`components/dashboard/DashboardSections.tsx`): Summarizes the derived roadmap and current stage, linking only to an in-progress or available, unlocked milestone.
+- `SkillFocusSection` (`components/dashboard/DashboardSections.tsx`): Shows assessed skill gaps only; unassessed template defaults are not presented as student deficiencies.
+- `RecentActivitySection` (`components/dashboard/DashboardSections.tsx`): Renders the latest meaningful activity records with relevant module links and timestamps.
+- `DashboardLoadingState` (`components/dashboard/DashboardSections.tsx`): Presentation-only loading skeleton for the Dashboard.
+- `DashboardPage` (`app/(workspace)/dashboard/page.tsx`): Client-side state orchestration that reads the existing `careerpilot:v1:state`, invokes canonical progress/readiness/consistency/skill/roadmap engines, adapts existing recommendations, and preserves task mutations. It does not implement new score formulas or write a new storage schema.
+
 ### Application Page Workspaces
-- `DashboardCommandCenter` (`app/dashboard/page.tsx`): Command center composing 4 Hero Cards, Next Best Action CTA banner, Today's Tasks, Priority Skill Gaps, and Recent Activity.
-- `ReportDossierView` (`app/report/page.tsx`): Printable student career dossier with `@media print` styling, readiness breakdown, and CSV/JSON export actions.
-- `ProfileManagerView` (`app/profile/page.tsx`): Profile overview with direct modal editing for personal and academic information.
+- `ReportDossierView` (`app/(workspace)/report/page.tsx`): Printable student career dossier with `@media print` styling, readiness breakdown, and CSV/JSON export actions.
+- `ProfileManagerView` (`app/(workspace)/profile/page.tsx`): Profile overview with direct modal editing for personal and academic information.
 
 ## Planned Component Families (Future Scope)
 
