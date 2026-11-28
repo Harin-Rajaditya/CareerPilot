@@ -2,183 +2,300 @@
 
 **Know what to work on next.**
 
-CareerPilot is a browser-based career preparation and placement-readiness workspace that helps engineering students plan their learning roadmap, track skills, organize preparation tasks, collect project evidence, and monitor their readiness for technical campus placements.
+CareerPilot is a browser-based career preparation and placement-readiness workspace for engineering students. It brings career planning, a prerequisite-driven learning roadmap, preparation tasks, skill self-assessments, portfolio evidence, progress analytics, and placement-readiness reporting into one focused application.
 
-## Project Links
+<p align="center">
+  <a href="https://career-pilot-dev.vercel.app"><strong>Open Live Demo</strong></a>
+  &nbsp;·&nbsp;
+  <a href="https://github.com/Harin-Rajaditya/CareerPilot">GitHub Repository</a>
+  &nbsp;·&nbsp;
+  <a href="https://github.com/Harin-Rajaditya/CareerPilot/archive/refs/heads/main.zip">Download Source ZIP</a>
+</p>
 
-- **GitHub repository:** https://github.com/Harin-Rajaditya/CareerPilot
-- **Live demo:** https://careerpilot-clinixsafe.vercel.app
+> **Live application:** [career-pilot-dev.vercel.app](https://career-pilot-dev.vercel.app)
 
 ---
 
 ## Table of Contents
 
-- [Problem Statement](#problem-statement)
+- [Why CareerPilot](#why-careerpilot)
 - [Project Objectives](#project-objectives)
-- [Feature Documentation](#feature-documentation)
-- [Visual Documentation & Screens](#visual-documentation--screens)
+- [Features](#features)
 - [Technology Stack](#technology-stack)
 - [Architecture Overview](#architecture-overview)
+- [Data Model and Progression Rules](#data-model-and-progression-rules)
 - [Application Routes](#application-routes)
 - [Getting Started](#getting-started)
-- [Persistence & Privacy](#persistence--privacy)
-- [Deployment Readiness (Vercel)](#deployment-readiness-vercel)
-- [Validation & Quality Assurance](#validation--quality-assurance)
+- [Persistence and Privacy](#persistence-and-privacy)
+- [Deployment](#deployment)
+- [Validation and Quality Assurance](#validation-and-quality-assurance)
 - [Known Limitations](#known-limitations)
 - [Future Improvements](#future-improvements)
-- [Developer Contribution & Credits](#developer-contribution--credits)
+- [Project Information and Individual Contribution](#project-information-and-individual-contribution)
 - [License](#license)
 
 ---
 
-## Problem Statement
+## Why CareerPilot
 
-Engineering students preparing for campus placements and technical interviews typically navigate a fragmented ecosystem of tools: separate syllabus PDFs, LeetCode bookmark folders, generic online roadmaps, ad-hoc todo apps, repository links, and scattered certificates.
+Engineering students preparing for campus placements and technical interviews often use separate tools for learning roadmaps, coding practice, task lists, skill tracking, project links, and certificates. Their preparation history becomes fragmented, making it difficult to answer practical questions:
 
-While students know they need to prepare, they frequently struggle with six fundamental questions:
-1. **What should I study next?** — Lacking a clear starting point or logical next step.
-2. **Which prerequisites remain unfulfilled?** — Attempting advanced topics (e.g., dynamic programming or distributed systems) before mastering foundational memory models or data structures.
-3. **What concrete preparation tasks are unfinished?** — Losing track of daily practice, mock assessments, and interview deliverables.
-4. **Where are my technical skill gaps?** — Unclear which core competencies fall below target job benchmarks.
-5. **Where is my proof of work?** — Difficulty organizing project repositories, deployment URLs, and certifications that back up self-reported skills.
-6. **Am I placement-ready?** — No objective, explainable metric indicating whether they meet industry hiring thresholds.
+1. **What should I study next?** There may be no clear learning sequence or recommended next step.
+2. **Which prerequisites do I still need?** Advanced topics can be attempted before their foundations are complete.
+3. **What preparation work remains?** Daily practice, mock interviews, and other deliverables can be difficult to track consistently.
+4. **Where are my skill gaps?** Students may not know how their current proficiency compares with the expectations of a chosen role.
+5. **What evidence supports my skills?** Project repositories, deployed applications, and certifications are often scattered across different platforms.
+6. **How prepared am I for placements?** A student needs an understandable view of progress, readiness criteria, and remaining blockers.
 
-CareerPilot solves this fragmentation by consolidating roadmap progression, task management, competency self-assessment, evidence grounding, and readiness scoring into a single, cohesive, local-first workspace.
-
----
+CareerPilot addresses this by connecting these activities in one workspace. Its calculations are deterministic and explainable; skill levels and evidence remain student-managed rather than being presented as independently verified credentials.
 
 ## Project Objectives
 
-1. **Role-Aware Career Preparation**: Personalize roadmaps and benchmark criteria to specific student career goals (e.g., Software Development Engineer, Frontend Engineer, Backend Engineer, Full-Stack Developer).
-2. **Prerequisite-Driven Roadmap Progression**: Enforce directed dependency chains where downstream milestones unlock only when foundational concepts are completed.
-3. **Practical Task Execution**: Provide a high-velocity task management workspace connecting daily study items directly to curriculum domains and priority tiers.
-4. **Structured Competency Tracking**: Enable students to self-assess skills across foundational, core, advanced, and specialized levels against explicit role expectations.
-5. **Grounding via Evidence Management**: Link concrete artifacts (GitHub repositories, live deployments, certificates, research notes) to assessed skills with transparent self-reported authenticity.
-6. **Transparent Placement Readiness Scoring**: Compute placement readiness (0–100) across five weighted dimensions with explicit gating criteria and actionable blocker explainability.
-7. **Privacy-Preserving Local-First Persistence**: Retain complete student data sovereignty by persisting all records client-side in browser storage without mandatory accounts, tracking, or cloud lock-in.
+- **Role-aware preparation:** Organize learning and skill expectations around a selected career goal.
+- **Prerequisite-driven learning:** Unlock roadmap milestones only when their declared prerequisites are complete.
+- **Actionable task management:** Track preparation work by status, priority, and domain.
+- **Structured skill assessment:** Compare self-assessed proficiency with role-specific target levels.
+- **Evidence organization:** Associate project links, deployments, and certificates with relevant skills.
+- **Explainable readiness:** Calculate a readiness score and surface gate conditions and remaining blockers.
+- **Local-first persistence:** Keep the student's application state in browser storage without requiring an account or a backend database.
 
 ---
 
-## Feature Documentation
+## Features
 
-| Module | Route | Purpose & Key Capabilities |
+| Module | Route | What it does |
 |---|---|---|
-| **Landing Page** | `/` | Introduces the product value proposition, core pillars, interactive preview cards, and one-click entry to onboarding. |
-| **Onboarding Wizard** | `/onboarding` | 3-step setup capturing student name, college, degree, graduation year, target role, dynamic placement timeline, and baseline self-assessments. Supports non-destructive profile editing for returning students. |
-| **Command Center Dashboard** | `/dashboard` | High-level overview displaying placement readiness score, gate status, canonical progress percentage, 4-tier Priority Actions fallback, next roadmap milestone, active tasks, and skill focus areas. |
-| **Milestone Roadmap** | `/roadmap` | Visual roadmap built from role-specific stage and milestone templates. The Software Engineer template contains 42 milestones across six stages. It enforces prerequisite unlocking, in-progress tracking, and direct task creation. |
-| **Preparation Tasks** | `/tasks` | High-velocity task manager with status filtering (All, Today, Upcoming, Overdue, Completed), priority tiers (High, Medium, Low), domain categorization, and inline editing. |
-| **Competency Matrix** | `/skills` | 4-tier skill directory (Foundational, Core, Advanced, Specialized) with interactive detail drawers, target benchmark indicators, "+ Add Evidence" shortcuts, and quiet editorial assessment controls. |
-| **Evidence Library** | `/evidence` | Grounding repository linking tangible artifacts (GitHub repositories, live deployments, certificates, documents) to skills. Features client-side safe URL validation (`http:`/`https:`), multi-skill tagging, and authenticity labeling. |
-| **Placement Readiness** | `/readiness` | 5-dimension deterministic scoring engine (0–100) evaluating Skill Competency (40%), Roadmap Coverage (20%), Preparation Execution (15%), Interview & Application (15%), and Consistency (10%) against 4 strict readiness gates. |
-| **Progress & Analytics** | `/progress` | Canonical Progress formula tracking (50% roadmap, 30% tasks, 20% skills), longitudinal trend charts (7d, 30d, 90d, All Time), consistency activity heatmap, and paginated 20-event activity history. |
-| **Achievements** | `/achievements` | 17 deterministic unlockable milestones celebrating consistency streaks, roadmap velocity, skill coverage, task completion, and readiness benchmarks. |
-| **Student Profile** | `/profile` | Comprehensive profile manager for personal, academic, and career preferences with hairline-divided sections, dynamic timeline recalculation, and a safe "Start Fresh Profile" reset flow. |
-| **Readiness Dossier** | `/report` | Standardized, printable placement readiness dossier for academic mentors, campus placement cells, and interviewers with complete JSON/CSV export capabilities. |
+| **Landing page** | `/` | Introduces CareerPilot and its preparation workflow, with entry points to onboarding and the roadmap. |
+| **Onboarding wizard** | `/onboarding` | Collects personal and academic details, graduation year, target career role, placement timeline, and initial skill ratings. Supports editing an existing profile without automatically discarding preparation history. |
+| **Dashboard** | `/dashboard` | Summarizes preparation activity, readiness, roadmap progress, active tasks, skill focus, and suggested priority actions. |
+| **Learning roadmap** | `/roadmap` | Displays staged learning milestones with prerequisite-aware status, completion tracking, and milestone details. The Software Engineer template contains 42 milestones across 6 stages. |
+| **Preparation tasks** | `/tasks` | Organizes preparation tasks by status, due date, priority, and domain, with controls to create and update tasks. |
+| **Skills matrix** | `/skills` | Shows role-related skills, proficiency levels, target benchmarks, skill gaps, and links to relevant roadmap topics and evidence. |
+| **Evidence library** | `/evidence` | Stores references to portfolio evidence such as repositories, deployed projects, and certificates, and associates evidence with skills. URLs are validated client-side. |
+| **Placement readiness** | `/readiness` | Calculates a deterministic score across five weighted dimensions and evaluates readiness gate conditions with visible blockers. |
+| **Progress analytics** | `/progress` | Tracks preparation progress, historical trends, consistency activity, and a filterable activity history with incremental loading. |
+| **Achievements** | `/achievements` | Displays 23 achievement definitions covering roadmap activity, tasks, skills, consistency, and readiness milestones. |
+| **Student profile** | `/profile` | Manages personal details, academic information, career preferences, profile editing, and the explicit fresh-profile reset flow. |
+| **Readiness dossier** | `/report` | Generates a printable preparation and placement-readiness report, with JSON and CSV export actions. |
 
----
+### Placement readiness model
 
-## Visual Documentation & Screens
+The readiness engine uses five weighted dimensions:
 
-CareerPilot features a custom **Cool Light Technical** editorial design system designed to reduce cognitive fatigue during prolonged preparation sessions (Canvas `#F2F5F8`, Primary Ink `#202D3A`, Accent Steel `#456B84`, Accent Terracotta `#C47A60`, and Accent Sage `#638878`).
+| Dimension | Weight |
+|---|---:|
+| Technical skill competency | 40% |
+| Roadmap coverage | 20% |
+| Preparation task execution | 15% |
+| Interview and placement preparation | 15% |
+| Consistency | 10% |
+| **Total** | **100%** |
 
-| Screen | Description | Suggested Screenshot Asset Location |
-|---|---|---|
-| **Landing Page** | Hero value proposition, interactive roadmap previews, and CTAs | `docs/screenshots/01-landing-page.png` |
-| **Onboarding** | 3-step setup with dynamic graduation timeline selection | `docs/screenshots/02-onboarding.png` |
-| **Dashboard** | Placement command center, priority actions, and metrics | `docs/screenshots/03-dashboard.png` |
-| **Roadmap** | Six-stage dependency-gated milestone tree and drawer | `docs/screenshots/04-roadmap.png` |
-| **Tasks** | Status-filtered task execution board with domain badges | `docs/screenshots/05-tasks.png` |
-| **Skills** | Competency matrix with proficiency badges and drawer | `docs/screenshots/06-skills.png` |
-| **Evidence** | Portfolio artifact library with safe URL validation | `docs/screenshots/07-evidence.png` |
-| **Readiness** | 5-dimension score breakdown, gate criteria, and blockers | `docs/screenshots/08-readiness.png` |
-| **Progress** | Consistency heatmap, longitudinal trends, and activity log | `docs/screenshots/09-progress.png` |
-| **Report** | Printable high-density student placement readiness dossier | `docs/screenshots/10-report.png` |
+The score is accompanied by readiness gates. A numeric score is not, by itself, proof of employability: the application also exposes the conditions and blockers used by its readiness evaluation.
 
-> *Note for evaluators: High-resolution screenshots of every screen above can be saved directly into `docs/screenshots/` when packaging visual materials.*
+### Preparation progress model
+
+The separate preparation-progress calculation uses:
+
+- **50%** roadmap milestone completion
+- **30%** task completion
+- **20%** skill assessment coverage
+
+Readiness and preparation progress are different measures and should not be interpreted as interchangeable.
+
+### Dynamic placement timeline
+
+Placement timeline options are generated from the student's graduation year rather than selected from a fixed list. The current candidate windows are:
+
+- June of the year before graduation
+- October of the year before graduation
+- December of the year before graduation
+- April of the graduation year
+- July of the graduation year
+
+A candidate month is excluded once its final calendar day is earlier than the reference date. This keeps expired placement windows from remaining selectable.
 
 ---
 
 ## Technology Stack
 
-| Technology | Version / Specification | Usage & Rationale |
+The versions below distinguish the framework version reported by the production build from the dependency ranges declared in `package.json`.
+
+| Technology | Version / declaration | Purpose |
 |---|---|---|
-| **Next.js** | `16.3.8` (App Router) | Core application framework, static route prerendering, layout nesting, and asset bundling. |
-| **React** | `19.3.0` | Declarative UI components, state management, hooks, and modern DOM reconciliation. |
-| **TypeScript** | `5.9.3` (Strict Mode) | Type-safe development across all domain models, storage schemas, and calculation engines. |
-| **Tailwind CSS** | `4.3.3` (`@tailwindcss/postcss` `4.3.3`) | Utility-first styling with native CSS cascade layers and design tokens. |
-| **Lucide React** | `^1.52.0` | Comprehensive, consistent icon set across navigation, indicators, and status badges. |
-| **Browser LocalStorage** | Web Storage API | Client-side persistent data store (`careerpilot:v1:state`) guaranteeing local-first privacy. |
-| **HTML5 & CSS3** | Modern Standards | Semantic document structure, accessible ARIA roles, and responsive viewport styling. |
+| **Next.js** | 16.x; production build resolved 16.3.8 | App Router, page routing, layouts, and production build. |
+| **React** | 19.x | Component model, client-side interactions, and React hooks. |
+| **TypeScript** | `^5.7.0` | Typed application logic, interfaces, and domain models. |
+| **Tailwind CSS** | `^4.0.0` | Utility-first styling and responsive design. |
+| **Tailwind PostCSS integration** | `@tailwindcss/postcss ^4.0.0` | Processes Tailwind CSS during the build. |
+| **Lucide React** | `^1.52.0` | Icons used throughout the interface. |
+| **clsx** | `^2.1.1` | Conditional class-name composition. |
+| **tailwind-merge** | `^3.0.0` | Resolves conflicting Tailwind utility classes. |
+| **PostCSS** | `^8.5.0` | CSS processing. |
+| **Browser LocalStorage** | Web Storage API | Persists the application state in the current browser profile. |
+
+**Languages and web standards:** TypeScript, JavaScript, HTML5, and CSS.
 
 ---
 
 ## Architecture Overview
 
-CareerPilot follows a disciplined **Local-First, Client-Side Architectural Pattern**. All business logic, readiness formulas, and state mutations execute synchronously in the browser.
+CareerPilot uses a local-first Next.js architecture. The UI reads and updates a single application state record in browser LocalStorage. Roadmap status, readiness scores, progress summaries, and other derived values are calculated from that stored state and the relevant static templates.
 
 ```mermaid
 flowchart TD
-    subgraph UI ["User Interface Layer (Next.js 16 + React 19)"]
-        PublicRoutes["Public Route: /"]
-        OnboardingRoute["Setup: /onboarding"]
-        WorkspaceRoutes["Workspace Routes: /dashboard, /roadmap, /tasks, /skills, /evidence, /readiness, /progress, /achievements, /profile, /report"]
-    end
+    UI["Next.js App Router and React UI"]
+    ON["Onboarding and Profile"]
+    WORK["Workspace Pages"]
+    ENGINES["Domain Logic"]
+    ROAD["Roadmap Engine"]
+    READY["Readiness Engine"]
+    PROG["Progress and Achievement Logic"]
+    TIME["Placement Timeline Generator"]
+    STORE["Storage Layer: lib/storage.ts"]
+    LS[("LocalStorage: careerpilot:v1:state")]
+    DATA["Static Templates and Definitions"]
+    RT["Roadmap Templates"]
+    ST["Skill Templates"]
+    AT["Achievement Definitions"]
 
-    subgraph Engines ["Pure Calculation Engines"]
-        RoadmapEngine["Roadmap Engine (lib/roadmap.ts)<br/>Prerequisite validation & status derivation"]
-        ReadinessEngine["Readiness Engine (lib/readiness.ts)<br/>5-dimension scoring & 4-gate evaluation"]
-        ProgressEngine["Progress Engine (lib/progress.ts)<br/>50/30/20 canonical formula & analytics"]
-        TimelineEngine["Timeline Engine (lib/timeline.ts)<br/>Dynamic graduation date calculation"]
-    end
-
-    subgraph Storage ["Central Persistence Layer (lib/storage.ts)"]
-        LocalStorage[("Browser LocalStorage<br/>Key: careerpilot:v1:state")]
-        StateMigrations["Schema Versioning & State Hydration"]
-        MutationGuards["Prerequisite & Mutation Integrity Guards"]
-    end
-
-    subgraph Templates ["Static Domain Templates (data/)"]
-        RoadmapTemplates["Roadmap Templates<br/>(42 milestones, 6 stages)"]
-        SkillTemplates["Skill Templates<br/>(Core CS, DSA, Dev, System Design)"]
-        AchievementDefs["Achievement Definitions<br/>(17 deterministic milestones)"]
-    end
-
-    UI --> Engines
-    Engines --> Storage
-    Storage --> LocalStorage
-    RoadmapEngine -.-> RoadmapTemplates
-    ReadinessEngine -.-> SkillTemplates
-    ProgressEngine -.-> AchievementDefs
+    UI --> ON
+    UI --> WORK
+    ON --> STORE
+    WORK --> ENGINES
+    ENGINES --> STORE
+    STORE --> LS
+    ENGINES --> ROAD
+    ENGINES --> READY
+    ENGINES --> PROG
+    ENGINES --> TIME
+    DATA --> RT
+    DATA --> ST
+    DATA --> AT
+    RT --> ROAD
+    ST --> READY
+    AT --> PROG
 ```
 
-### Architectural Principles
+### Relevant source structure
 
-1. **Separation of Templates and Progress**: Static curriculum templates (`data/roadmap-templates.ts`, `data/skill-templates.ts`) define learning paths independently of student records. Student state stores only IDs, completion timestamps, and assessment levels.
-2. **Pure Derived State**: Node statuses (`locked`, `available`, `in-progress`, `completed`) are computed dynamically by evaluating completed prerequisites against the template graph.
-3. **Storage Mutation Integrity**: Mutations (`startRoadmapNode`, `completeRoadmapNode`, `reopenRoadmapNode`) enforce prerequisite validation inside `lib/storage.ts`. Locked nodes cannot be started or completed through direct function invocation.
-4. **Non-Destructive Profile Editing**: Existing students can adjust target roles, graduation years, and college details without erasing completed roadmap milestones, tasks, evidence records, or achievements.
-5. **Safe Fresh Profile Reset**: The "Start Fresh Profile" feature purges only CareerPilot's canonical key (`careerpilot:v1:state`), returning the browser to clean onboarding while leaving unrelated browser storage untouched.
-6. **Grounding Without Heavy Binaries**: Evidence records store authenticated references, project URLs, and certificate IDs rather than heavy binary file blobs, maintaining optimal LocalStorage performance.
+```text
+CareerPilot/
+├── app/
+│   ├── (workspace)/
+│   │   ├── achievements/
+│   │   ├── dashboard/
+│   │   ├── evidence/
+│   │   ├── profile/
+│   │   ├── progress/
+│   │   ├── readiness/
+│   │   ├── report/
+│   │   ├── roadmap/
+│   │   ├── skills/
+│   │   └── tasks/
+│   ├── onboarding/
+│   ├── globals.css
+│   └── layout.tsx
+├── components/
+│   ├── achievements/
+│   ├── dashboard/
+│   ├── evidence/
+│   ├── homepage/
+│   ├── layout/
+│   ├── onboarding/
+│   ├── progress/
+│   ├── readiness/
+│   ├── roadmap/
+│   ├── skills/
+│   └── tasks/
+├── data/
+│   ├── achievement-definitions.ts
+│   ├── roadmap-templates.ts
+│   └── skill-templates.ts
+├── lib/
+│   ├── achievements.ts
+│   ├── export.ts
+│   ├── progress.ts
+│   ├── readiness.ts
+│   ├── roadmap.ts
+│   ├── skills.ts
+│   ├── storage.ts
+│   └── timeline.ts
+├── types/
+│   └── index.ts
+├── scratch/
+│   └── regression and verification scripts
+├── package.json
+└── README.md
+```
+
+### Architectural principles
+
+1. **Templates are separate from student progress.** Static roadmap, skill, and achievement definitions live under `data/`; student-specific completion and assessment records are persisted separately.
+2. **Derived state is calculated.** Roadmap status and summary metrics are computed from the saved state and current definitions rather than relying on manually maintained UI status flags.
+3. **Roadmap mutations are guarded in storage.** Starting or completing a milestone validates that the node exists in the active template and that its prerequisites are complete. The UI is not the only enforcement layer.
+4. **Profile editing is non-destructive.** Editing personal or career details does not automatically erase existing roadmap, task, skill, evidence, or achievement records.
+5. **Fresh profile is explicit.** The reset operation replaces CareerPilot's own LocalStorage key; it does not call `localStorage.clear()` or remove unrelated browser keys.
+6. **Evidence stores references, not uploaded binaries.** Evidence entries associate links and descriptive records with skills instead of storing large file contents in LocalStorage.
+
+---
+
+## Data Model and Progression Rules
+
+### Main persisted state
+
+The application stores its versioned state under:
+
+```text
+careerpilot:v1:state
+```
+
+The state includes the student's profile and career goal, onboarding profile, roadmap progress, preparation tasks, skills, evidence records, activity history, progress snapshots, achievements, and preferences. The schema is currently version 1.
+
+### Roadmap node states
+
+A roadmap node is derived into one of four states:
+
+- **Locked:** One or more declared prerequisites are not complete.
+- **Available:** All prerequisites are complete and the node has not been started or completed.
+- **In progress:** The node has been started and is not completed.
+- **Completed:** The node ID is present in the completed-node collection.
+
+The Software Engineer roadmap is a directed dependency graph, not a single linear list. A node depends on its declared prerequisites, not automatically on the card displayed directly above it.
+
+### Important progression edge cases
+
+- A node cannot be started or completed through the storage mutation functions if it does not exist in the active roadmap template.
+- A node with unmet prerequisites is rejected by the start and completion mutation functions.
+- Repeated start/completion operations are handled idempotently; they do not create duplicate IDs or overwrite an existing completion timestamp.
+- Reopening a prerequisite does **not** automatically delete already-completed downstream milestones. Uncompleted dependent nodes are derived as locked while their prerequisite is incomplete. A completed downstream milestone remains completed until it is explicitly reopened.
+- Completing a task or updating a skill assessment does not automatically mark a roadmap milestone completed.
+
+### Profile lifecycle
+
+- **Edit Profile & Goals:** Updates onboarding and career details while retaining existing preparation records.
+- **Start a Fresh Profile:** After explicit confirmation, replaces `careerpilot:v1:state` with the canonical empty state. If the storage write fails, the error is surfaced and navigation does not proceed as though the reset succeeded.
 
 ---
 
 ## Application Routes
 
-| Route | Access Tier | Rendering Mode | Purpose |
-|---|---|---|---|
-| `/` | Public | Static Pre-rendered | Product landing page, feature highlights, and navigation. |
-| `/onboarding` | Public / Setup | Static Pre-rendered | First-time setup wizard and non-destructive profile editor. |
-| `/dashboard` | Workspace | Static Pre-rendered | High-level readiness KPIs, next actions, and active tasks. |
-| `/roadmap` | Workspace | Static Pre-rendered | 42-milestone prerequisite-gated engineering roadmap. |
-| `/tasks` | Workspace | Static Pre-rendered | High-velocity task board with status and priority filtering. |
-| `/skills` | Workspace | Static Pre-rendered | 4-tier competency matrix with proficiency drawer. |
-| `/evidence` | Workspace | Static Pre-rendered | Evidence library for portfolio artifacts and GitHub links. |
-| `/readiness` | Workspace | Static Pre-rendered | 5-dimension readiness breakdown and gate evaluation. |
-| `/progress` | Workspace | Static Pre-rendered | Historical trends, consistency heatmap, and activity feed. |
-| `/achievements` | Workspace | Static Pre-rendered | 17 deterministic unlockable milestone badges. |
-| `/profile` | Workspace | Static Pre-rendered | Academic details, career targets, and reset controls. |
-| `/report` | Workspace | Static Pre-rendered | Printable readiness dossier and JSON/CSV data backup. |
+All application pages are statically generated by the production build; student-specific data is read client-side.
+
+| Route | Purpose |
+|---|---|
+| `/` | Public landing page |
+| `/onboarding` | Initial setup and profile editing |
+| `/dashboard` | Preparation overview and priority actions |
+| `/roadmap` | Learning milestones and prerequisite progression |
+| `/tasks` | Preparation task management |
+| `/skills` | Skill assessment and competency matrix |
+| `/evidence` | Portfolio and certification evidence |
+| `/readiness` | Readiness score and gate evaluation |
+| `/progress` | Progress trends and activity history |
+| `/achievements` | Achievement catalog and earned milestones |
+| `/profile` | Personal, academic, and career settings |
+| `/report` | Printable readiness dossier |
 
 ---
 
@@ -186,137 +303,181 @@ flowchart TD
 
 ### Prerequisites
 
-- **Node.js**: `v20.9.0` or higher (Node.js 22 or 24 recommended)
-- **npm**: `v9.0.0` or higher
+- **Node.js:** 20.9.0 or later
+- **npm:** compatible with the installed Node.js version
 
-### Installation
-
-Clone the repository and install dependencies:
+### 1. Clone the repository
 
 ```bash
 git clone https://github.com/Harin-Rajaditya/CareerPilot.git
 cd CareerPilot
+```
+
+### 2. Install dependencies
+
+```bash
 npm install
 ```
 
-### Development Server
-
-Start the local development server:
+### 3. Start the development server
 
 ```bash
 npm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) in your browser.
+Open [http://localhost:3000](http://localhost:3000).
 
-### Production Build & Execution
-
-To compile the optimized production build and run the production server locally:
+### 4. Create and run a production build
 
 ```bash
 npm run build
+npm run start
+```
+
+The production server uses Next.js's standard start command. To use a specific port:
+
+```bash
 npm run start -- -p 3000
 ```
 
 ---
 
-## Persistence & Privacy
+## Persistence and Privacy
 
-CareerPilot is built with a **local-first privacy model**:
+CareerPilot currently uses **browser-local persistence**:
 
-- **No Authentication Required**: No account creation, passwords, or personal data collection on external servers.
-- **Canonical Storage Key**: All application data is saved under `careerpilot:v1:state` in the user's browser LocalStorage.
-- **Device & Profile Scope**: Data belongs exclusively to the specific browser profile on the user's local device. Using a separate browser profile provides an independent workspace.
-- **Zero Cloud Tracking**: CareerPilot never sends your academic records, tasks, or skill assessments to third-party APIs or cloud databases.
-- **Safe Reset Handling**: If LocalStorage is corrupted or cleared, the application safely hydrates pristine defaults without throwing unhandled exceptions.
+- No account or sign-in is required to use the application.
+- Student application data is stored in the browser's LocalStorage under `careerpilot:v1:state`.
+- Data is scoped to the browser profile and device where it was entered.
+- Data does not automatically synchronize between browsers or devices.
+- The application does not currently use a backend database or a cloud account-sync service for student records.
+- Clearing browser site data can remove the locally stored workspace. Users should use the available export actions when they need an external copy of their records.
+- The fresh-profile reset is limited to CareerPilot's own storage key and does not intentionally clear unrelated LocalStorage entries.
 
----
-
-## Deployment Readiness (Vercel)
-
-CareerPilot is fully optimized for continuous zero-config deployment on **Vercel**:
-
-### Vercel Deployment Steps
-
-1. Push your repository to GitHub: `https://github.com/<username>/CareerPilot.git`.
-2. Log in to [Vercel](https://vercel.com) and click **"Add New Project"**.
-3. Import the `CareerPilot` repository from your GitHub account.
-4. Verify the build configuration:
-   - **Framework Preset**: `Next.js`
-   - **Root Directory**: `./`
-   - **Build Command**: `npm run build` (`next build --webpack`)
-   - **Output Directory**: `.next`
-   - **Install Command**: `npm install`
-5. **Environment Variables**: None required (CareerPilot is fully client-side and local-first).
-6. Click **"Deploy"**. Vercel will build and deploy the application with global CDN caching.
+Because there is no authentication or multi-user profile switcher, people sharing the same browser profile also share the same CareerPilot state. Use separate browser profiles for separate students.
 
 ---
 
-## Validation & Quality Assurance
+## Deployment
 
-CareerPilot includes TypeScript validation, production-build verification, and isolated regression test suites:
+**CareerPilot is deployed on Vercel and connected to the GitHub repository.**
 
-### 1. Static Type Checking
+| Item | Value |
+|---|---|
+| Live production application | [https://career-pilot-dev.vercel.app](https://career-pilot-dev.vercel.app) |
+| GitHub repository | [Harin-Rajaditya/CareerPilot](https://github.com/Harin-Rajaditya/CareerPilot) |
+| Production branch | `main` |
+| Framework | Next.js |
+| Build command | `npm run build` |
+| Output directory | Next.js default |
+| Environment variables | None currently required |
+
+Pushes to the connected production branch trigger Vercel's Git deployment workflow. The deployed application is a local-first client-side workspace; Vercel hosts the application but does not provide student-record synchronization.
+
+### Deploy your own copy
+
+1. Fork or import the [GitHub repository](https://github.com/Harin-Rajaditya/CareerPilot).
+2. Open [Vercel](https://vercel.com/) and create a new project.
+3. Import the repository.
+4. Confirm that the framework is detected as **Next.js** and the root directory is the repository root.
+5. Use `npm run build` as the build command.
+6. Deploy. No application environment variables are currently required.
+
+---
+
+## Validation and Quality Assurance
+
+### TypeScript check
 
 ```bash
 npm run typecheck
 ```
-*Executes `tsc --noEmit` across strict TypeScript configurations (Zero errors).*
 
-### 2. Automated Regression Test Suites
+This runs:
 
 ```bash
-# Verify roadmap mutation guards and prerequisite enforcement (20 assertions)
-npx tsx scratch/test-workstream-a-regression.ts
-
-# Verify Fresh Profile reset failure resilience and persistence safety (15 assertions)
-npx tsx scratch/test-fresh-profile-failure-handling.ts
-
-# Verify dynamic graduation timeline calculations and profile isolation (26 assertions)
-npx tsx scratch/test-fresh-profile-and-timeline.ts
-
-# Verify final polish typography, formatters, and complete roadmap fallbacks (4 assertions)
-npx tsx scratch/test-final-polish-pass.ts
+tsc --noEmit
 ```
 
-### 3. Production Build Compilation
+### Production build
 
 ```bash
 npm run build
 ```
-*Compiles all 14 application routes with static pre-rendering and asset optimization.*
+
+The production build has completed successfully and generated the application's 12 user-facing routes, along with Next.js system routes.
+
+### Regression coverage
+
+The repository contains isolated regression scripts under `scratch/` covering:
+
+- Roadmap prerequisite validation, mutation integrity, idempotency, and template resolution.
+- Fresh-profile reset behavior, including LocalStorage write-failure handling.
+- Dynamic placement timeline generation and graduation-year synchronization.
+- Formatting, achievement definitions, and dashboard fallbacks after roadmap completion.
+
+These scripts were used during development verification; they are not exposed as dedicated npm scripts.
+
+### Linting note
+
+The current `package.json` defines `npm run lint` as `next lint`. That command is not supported by the project's Next.js 16 CLI setup, and ESLint is not currently configured in the repository. Use `npm run typecheck` for TypeScript validation; it is not an ESLint replacement.
+
+### Production browser verification
+
+The deployed site was checked in a fresh Chrome Incognito context:
+
+- All 12 application routes rendered.
+- Stylesheet and JavaScript assets loaded successfully.
+- No browser console errors were reported.
+- The fresh browser context contained no CareerPilot LocalStorage data.
+- Sampled mobile routes at 390px did not show horizontal page overflow.
 
 ---
 
 ## Known Limitations
 
-- **Browser-Local Storage**: Data does not automatically synchronize across multiple devices or different browsers.
-- **No Native Multi-User Profile Switcher**: Multiple students sharing the exact same browser profile share the same LocalStorage instance (mitigated by using separate browser profiles or the "Start Fresh Profile" feature).
-- **Self-Reported Evidence**: External links (e.g., GitHub URLs, portfolio sites) are sanitized and validated client-side, but are not verified by a third-party server.
-- **TypeScript vs. ESLint**: `npm run typecheck` runs `tsc --noEmit`. ESLint is not configured in this repository; `npm run lint` is not a substitute for a successful ESLint run.
+- **Single local workspace:** One browser profile stores one CareerPilot state. There is no built-in multi-profile switcher.
+- **No cross-device synchronization:** Student records remain in the browser where they were created unless exported and moved manually.
+- **Self-assessed proficiency:** Skill levels are entered by the student and are not independently tested by an external assessment service.
+- **Self-reported evidence:** CareerPilot stores evidence references and skill associations; it does not independently verify ownership, authenticity, or the contents of external links.
+- **No backend authentication:** The application does not provide server-side accounts, roles, or remote access control for student records.
+- **LocalStorage capacity:** Evidence is stored as references and metadata rather than large uploaded files. Browser storage limits still apply.
+- **ESLint not configured:** TypeScript validation and production builds are available, but a functioning ESLint setup remains outstanding.
 
 ---
 
 ## Future Improvements
 
-- [ ] **Data Export / Import**: Download and upload encrypted JSON backup archives to transfer workspaces between devices.
-- [ ] **Multi-Profile Workspace Switcher**: Switch between multiple student profiles within the same browser instance.
-- [ ] **Additional Career Roadmaps**: Specialized templates for Data Engineering, Mobile App Development, DevOps / Cloud Infrastructure, and Cyber Security.
-- [ ] **Offline PWA Support**: Progressive Web App manifest and service worker caching for offline study environments.
-- [ ] **Optional Cloud Backup**: Opt-in encrypted synchronization via student-controlled cloud storage.
+Potential extensions beyond the current local-first scope:
+
+- [ ] Encrypted JSON export/import for transferring a workspace between devices.
+- [ ] Multiple local student profiles with a profile switcher.
+- [ ] Additional career roadmaps, such as Data Engineering, DevOps/Cloud, Mobile Development, and Cybersecurity.
+- [ ] Progressive Web App support and offline asset caching.
+- [ ] Optional, user-controlled encrypted backup or synchronization.
+- [ ] ESLint configuration compatible with the current Next.js version.
+- [ ] Add a maintained screenshot gallery to the repository.
 
 ---
 
-## Developer Contribution & Credits
+## Project Information and Individual Contribution
 
-**Project Concept & Engineering Direction**:
-- **Product Architecture & Engineering Lead**: Harin Rajaditya
-- **Role & Contribution**: Conceptualized and directed the development of CareerPilot, defined product requirements and application workflows, planned the local-first architecture and feature modules, coordinated implementation, reviewed integrations, validated key workflows through regression and responsive testing, and prepared the project for deployment and submission.
+**Project title:** CareerPilot — Career Preparation and Placement Readiness Workspace
+
+**Project category:** Full-Stack Web Development / Student Productivity
+
+**Individual contribution — Harin Rajaditya**
+
+- Conceptualized the project and defined its problem statement, objectives, and user workflows.
+- Led product planning and the application architecture, including the local-first state model and separation of templates from student progress.
+- Directed and contributed to the onboarding, dashboard, roadmap, tasks, skills, evidence, readiness, progress, achievements, profile, and report modules.
+- Defined and reviewed roadmap dependency rules, placement timeline behavior, and readiness/progress calculations.
+- Reviewed integration behavior and addressed persistence, profile-reset, and progression edge cases.
+- Validated the application with regression checks, TypeScript verification, production builds, and responsive browser testing.
+- Prepared the project documentation, GitHub repository, source package, and Vercel deployment.
 
 ---
 
 ## License
 
-CareerPilot is developed as an academic and educational career productivity platform. All rights reserved.
-
-*(Recommended for open-source publication: MIT License, subject to owner authorization.)*
+CareerPilot is licensed under the MIT License. See the LICENSE file for details.
