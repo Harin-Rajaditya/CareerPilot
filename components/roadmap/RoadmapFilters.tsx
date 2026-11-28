@@ -29,7 +29,7 @@ export function RoadmapFilters({
 
   return (
     <div
-      className="flex min-w-0 gap-5 overflow-x-auto border-b border-border-hairline"
+      className="flex flex-wrap items-center gap-x-4 gap-y-1 border-b border-border-hairline pb-1 sm:flex-nowrap sm:gap-x-5 sm:overflow-x-auto sm:overflow-y-hidden sm:pb-0"
       role="group"
       aria-label="Filter roadmap milestones"
     >

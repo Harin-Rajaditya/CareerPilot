@@ -182,7 +182,7 @@ export default function RoadmapPage(): React.JSX.Element {
   }
 
   return (
-    <div className="w-full space-y-7 py-7">
+    <div className="w-full space-y-7 px-4 py-7 sm:px-6">
       {/* Toast Notification */}
       {feedbackToast && (
         <div role="status" aria-live="polite" className="fixed bottom-6 right-6 z-50 flex items-center gap-2.5 rounded-md border border-border-hairline bg-surface px-4 py-3 text-xs font-semibold text-ink-primary animate-in slide-in-from-bottom duration-200">
@@ -201,12 +201,12 @@ export default function RoadmapPage(): React.JSX.Element {
 
       {/* Main Container */}
       <div className="space-y-7">
-        <div className="flex flex-wrap items-center justify-end gap-2">
+        <div className="flex flex-wrap items-center justify-between gap-2 sm:justify-end">
           {hasProfile && derivedRoadmap.completedNodesCount > 0 && (
             <button
               type="button"
               onClick={handleResetProgress}
-              className="inline-flex min-h-9 items-center gap-1.5 rounded-md border border-border-hairline px-3 py-1.5 text-xs font-medium text-ink-muted transition-colors hover:bg-surface-subtle hover:text-ink-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink-primary"
+              className="inline-flex min-h-10 items-center gap-1.5 rounded-md border border-border-hairline px-3.5 py-2 text-xs font-medium text-ink-muted transition-colors hover:bg-surface-subtle hover:text-ink-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink-primary sm:min-h-9 sm:py-1.5"
             >
               <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
               <span>Reset progress</span>
@@ -214,7 +214,7 @@ export default function RoadmapPage(): React.JSX.Element {
           )}
           <Link
             href="/profile"
-            className="inline-flex min-h-9 items-center gap-1.5 rounded-md border border-border-hairline px-3 py-1.5 text-xs font-semibold text-ink-secondary transition-colors hover:bg-surface-subtle hover:text-ink-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink-primary"
+            className="inline-flex min-h-10 items-center gap-1.5 rounded-md border border-border-hairline px-3.5 py-2 text-xs font-semibold text-ink-secondary transition-colors hover:bg-surface-subtle hover:text-ink-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink-primary sm:min-h-9 sm:py-1.5"
           >
             View profile
           </Link>

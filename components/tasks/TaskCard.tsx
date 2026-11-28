@@ -39,7 +39,7 @@ export function TaskCard({
 
   return (
     <article
-      className="grid min-w-0 grid-cols-1 gap-3 py-4 transition-colors hover:bg-surface-subtle/40 sm:grid-cols-[minmax(0,1fr)_150px_100px_auto] sm:items-center sm:gap-4 sm:px-3"
+      className="grid min-w-0 grid-cols-1 gap-3 p-3.5 transition-colors hover:bg-surface-subtle/40 sm:grid-cols-[minmax(0,1fr)_150px_100px_auto] sm:items-center sm:gap-4 sm:px-3 sm:py-4"
       data-testid={"task-row-" + task.id}
       data-task-status={task.status}
     >

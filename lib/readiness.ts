@@ -669,16 +669,18 @@ export function evaluateInterviewReadyGate(params: {
   stage6Completion: number;
   dataCoverage: number;
 }): ReadinessGateResult {
+  const displayOverallScore = Math.round(params.overallScore * 100) / 100;
+  const displayInterviewScore = Math.round(params.interviewScore * 100) / 100;
   const conditions: ReadinessGateCondition[] = [
     {
       id: "score-threshold",
       label: "Overall Placement Readiness Score >= 80",
       passed: params.overallScore >= 80,
-      currentValue: `${params.overallScore} / 100`,
+      currentValue: `${displayOverallScore} / 100`,
       requiredValue: ">= 80 / 100",
       reason:
         params.overallScore < 80
-          ? `Overall score of ${params.overallScore} is below the 80-point readiness threshold.`
+          ? `Overall score of ${displayOverallScore} is below the 80-point readiness threshold.`
           : undefined,
     },
     {
@@ -696,11 +698,11 @@ export function evaluateInterviewReadyGate(params: {
       id: "interview-readiness",
       label: "Interview / Application Score >= 10.5 / 15 (70%)",
       passed: params.interviewScore >= 10.5,
-      currentValue: `${params.interviewScore} / 15`,
+      currentValue: `${displayInterviewScore} / 15`,
       requiredValue: ">= 10.5 / 15",
       reason:
         params.interviewScore < 10.5
-          ? `Interview & application readiness score (${params.interviewScore}) is below 10.5.`
+          ? `Interview & application readiness score (${displayInterviewScore}) is below 10.5.`
           : undefined,
     },
     {
@@ -1001,15 +1003,25 @@ export function generateReadinessRecommendations(params: {
 
   // PRIORITY 6: Consistency recovery
   if (recommendations.length < 3 && consistencyResult.isAvailable && consistencyResult.activeDays < 7) {
+    const isRoadmapDone = Boolean(
+      template &&
+      template.stages &&
+      roadmapState?.completedNodeIds &&
+      template.stages.flatMap((s) => s.nodes).length > 0 &&
+      template.stages.flatMap((s) => s.nodes).every((n) => roadmapState.completedNodeIds.includes(n.id))
+    );
+
     recommendations.push({
       id: "rec-consistency-recovery",
       type: "consistency",
-      title: "Build Daily Preparation Consistency",
-      reason: `Only ${consistencyResult.activeDays} active days logged in the past 28 days. Complete at least one small milestone today to build streak momentum.`,
+      title: isRoadmapDone ? "Maintain Preparation Routine" : "Build Daily Preparation Consistency",
+      reason: isRoadmapDone
+        ? `Logged ${consistencyResult.activeDays} active day${consistencyResult.activeDays === 1 ? "" : "s"} in the past 28 days. Complete daily tasks and practice to maintain placement readiness.`
+        : `Only ${consistencyResult.activeDays} active day${consistencyResult.activeDays === 1 ? "" : "s"} logged in the past 28 days. Complete at least one small milestone today to build streak momentum.`,
       priority: 6,
       priorityLabel: "low",
-      actionLabel: "View Roadmap",
-      actionHref: "/roadmap",
+      actionLabel: isRoadmapDone ? "View Tasks" : "View Roadmap",
+      actionHref: isRoadmapDone ? "/tasks" : "/roadmap",
     });
   }
 
@@ -1305,7 +1317,7 @@ export function calculatePlacementReadiness(
       weight: 0.10,
       isAvailable: consistencyResult.isAvailable,
       details: consistencyResult.isAvailable
-        ? `${consistencyResult.activeDays} active days in 28 days (${consistencyResult.currentStreak}-day streak)`
+        ? `${consistencyResult.activeDays} active ${consistencyResult.activeDays === 1 ? "day" : "days"} in 28 days (${consistencyResult.currentStreak}-day streak)`
         : "Consistency history unavailable",
     },
   };

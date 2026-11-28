@@ -10,22 +10,16 @@ interface AchievementGridProps {
   onResetFilters: () => void;
 }
 
-export function AchievementGrid({
-  items,
-  onResetFilters,
-}: AchievementGridProps): React.JSX.Element {
+export function AchievementGrid({ items, onResetFilters }: AchievementGridProps): React.JSX.Element {
   if (items.length === 0) {
-    return <AchievementEmptyState onResetFilters={onResetFilters} />;
+    return <AchievementEmptyState onResetFilters={onResetFilters}/>;
   }
 
   return (
-    <div
-      data-testid="achievement-grid"
-      className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"
-    >
+    <section aria-label="Achievement catalog" data-testid="achievement-grid" className="grid grid-cols-1 gap-x-5 gap-y-4 sm:grid-cols-2 lg:grid-cols-3">
       {items.map((item) => (
-        <AchievementCard key={item.definition.id} item={item} />
+        <AchievementCard key={item.definition.id} item={item}/>
       ))}
-    </div>
+    </section>
   );
 }

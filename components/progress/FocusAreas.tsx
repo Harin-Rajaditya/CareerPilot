@@ -1,87 +1,53 @@
 import React from "react";
 import Link from "next/link";
-import { Target, ArrowRight, AlertCircle, Compass } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { FocusArea } from "@/types";
-import { Button } from "@/components/ui/Button";
 
 interface FocusAreasProps {
   focusAreas: FocusArea[];
 }
 
-export function FocusAreas({
-  focusAreas,
-}: FocusAreasProps): React.JSX.Element {
+export function FocusAreas({ focusAreas }: FocusAreasProps): React.JSX.Element {
   if (!focusAreas || focusAreas.length === 0) {
     return (
-      <div className="rounded-3xl border border-border bg-surface p-6 shadow-xs">
-        <div className="flex items-center gap-2 mb-2">
-          <Target className="h-4 w-4 text-accent" />
-          <h2 className="text-lg font-bold text-text-darkest">Focus Areas</h2>
-        </div>
-        <p className="text-xs text-text-muted">
-          No lagging curriculum domains detected. All preparation milestones are advancing evenly.
-        </p>
-      </div>
+      <section data-testid="focus-areas-empty" className="border-y border-border-hairline py-5">
+        <p className="font-micro text-ink-muted">ANALYTICAL PRIORITIES</p>
+        <h2 className="mt-1 font-display text-lg font-semibold text-ink-primary">Focus areas</h2>
+        <p className="mt-1 text-xs leading-relaxed text-ink-secondary">No lagging areas were identified by the current deterministic focus rules.</p>
+      </section>
     );
   }
 
   return (
-    <div
-      data-testid="focus-areas"
-      className="rounded-3xl border border-border bg-surface p-6 shadow-xs space-y-4"
-    >
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 pb-3 border-b border-border">
-        <div className="flex items-center gap-2">
-          <Compass className="h-4 w-4 text-accent" />
-          <h2 className="text-lg font-bold text-text-darkest">
-            Uneven & Lagging Progress Focus Areas
-          </h2>
-        </div>
-        <span className="text-[11px] font-semibold text-text-muted">
-          Analytical Balance Observations
-        </span>
+    <section data-testid="focus-areas" className="space-y-3 border-y border-border-hairline py-5">
+      <div>
+        <p className="font-micro text-ink-muted">ANALYTICAL PRIORITIES</p>
+        <h2 className="mt-1 font-display text-xl font-semibold text-ink-primary">Where to focus next</h2>
+        <p className="mt-1 text-xs text-ink-secondary">Up to three current gaps, ordered by the existing focus-area engine.</p>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        {focusAreas.map((area) => (
-          <div
-            key={area.id}
-            className="flex flex-col justify-between p-4 rounded-2xl border border-border bg-surface hover:border-accent/40 transition-colors shadow-2xs space-y-3"
-          >
-            <div>
-              <div className="flex items-center justify-between gap-2 mb-2">
-                <span className="rounded-md bg-surface-secondary px-2 py-0.5 text-[10px] font-bold text-text-muted uppercase">
-                  {area.category}
-                </span>
-                <span className="text-xs font-extrabold text-accent">
-                  {area.metricValue}
-                </span>
+      <div className="divide-y divide-border-hairline border-y border-border-hairline bg-surface">
+        {focusAreas.map((area, index) => (
+          <article key={area.id} data-testid={"focus-area-" + area.id} className="grid gap-3 px-3 py-4 sm:grid-cols-[40px_minmax(0,1fr)_auto] sm:items-center sm:gap-4 sm:px-4">
+            <span className="font-display text-2xl font-semibold tabular-nums text-ink-muted">{String(index + 1).padStart(2, "0")}</span>
+            <div className="min-w-0">
+              <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                <span className="font-micro text-ink-muted">{area.category}</span>
+                <span className="text-[11px] font-semibold text-accent-terracotta">{area.metricLabel}: {area.metricValue}</span>
               </div>
-
-              <h3 className="text-sm font-bold text-text-darkest leading-snug">
-                {area.title}
-              </h3>
-
-              <p className="text-xs text-text-secondary leading-relaxed mt-2">
-                {area.reason}
-              </p>
+              <h3 className="mt-1 text-sm font-semibold text-ink-primary">{area.title}</h3>
+              <p className="mt-1 text-xs leading-relaxed text-ink-secondary">{area.reason}</p>
             </div>
-
-            <div className="pt-3 border-t border-border-light flex items-center justify-between">
-              <span className="text-[11px] text-text-muted">
-                {area.metricLabel}: <strong className="text-text-darkest">{area.metricValue}</strong>
-              </span>
-
-              <Link href={area.actionHref}>
-                <Button variant="ghost" size="sm" className="h-7 text-xs gap-1 text-accent hover:text-accent-hover p-0">
-                  <span>{area.suggestedAction}</span>
-                  <ArrowRight className="h-3 w-3" />
-                </Button>
-              </Link>
-            </div>
-          </div>
+            <Link
+              href={area.actionHref}
+              className="inline-flex min-h-10 items-center gap-1.5 justify-self-start text-xs font-semibold text-ink-primary underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink-primary sm:min-h-8 sm:justify-self-end"
+            >
+              {area.suggestedAction}
+              <ArrowRight className="h-3.5 w-3.5" aria-hidden="true"/>
+            </Link>
+          </article>
         ))}
       </div>
-    </div>
+    </section>
   );
 }

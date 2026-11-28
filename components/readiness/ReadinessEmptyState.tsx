@@ -1,6 +1,6 @@
 import React from "react";
-import { AlertCircle, UserCheck, ArrowRight, ShieldAlert, Sparkles } from "lucide-react";
 import Link from "next/link";
+import { ArrowRight, UserRound, ShieldAlert } from "lucide-react";
 import { ProgressBar } from "@/components/ui/ProgressBar";
 
 interface ReadinessEmptyStateProps {
@@ -14,84 +14,63 @@ export function ReadinessEmptyState({
 }: ReadinessEmptyStateProps): React.JSX.Element {
   if (reason === "no-profile") {
     return (
-      <div
-        data-testid="readiness-no-profile"
-        className="rounded-3xl border border-border bg-surface p-8 sm:p-12 text-center max-w-2xl mx-auto shadow-xs space-y-5"
-      >
-        <div className="flex h-14 w-14 mx-auto items-center justify-center rounded-2xl bg-accent-muted text-accent">
-          <UserCheck className="h-7 w-7" />
-        </div>
-
-        <div className="space-y-2">
-          <h2 className="text-xl font-bold text-text-darkest">
-            Profile & Career Goal Required
-          </h2>
-          <p className="text-sm text-text-secondary leading-relaxed">
-            CareerPilot evaluates placement readiness specifically against industry benchmarks for your target career role. Please complete your profile to enable personalized readiness calculations.
-          </p>
-        </div>
-
-        <div className="pt-2">
-          <Link
-            href="/onboarding"
-            className="inline-flex items-center gap-2 rounded-xl bg-accent px-5 py-2.5 text-sm font-semibold text-white shadow-xs hover:bg-accent-hover transition-colors"
-          >
-            <span>Complete Onboarding Profile</span>
-            <ArrowRight className="h-4 w-4" />
-          </Link>
-        </div>
-      </div>
+      <section className="border-y border-border-hairline bg-surface px-5 py-12 text-center sm:px-8 sm:py-16" data-testid="readiness-no-profile">
+        <UserRound className="mx-auto h-7 w-7 text-accent-steel" aria-hidden="true" />
+        <p className="mt-3 font-micro text-ink-muted">PERSONALIZED READINESS</p>
+        <h1 className="mt-2 font-display text-2xl font-bold tracking-[-0.025em] text-ink-primary sm:text-3xl">
+          Set a career goal to evaluate readiness
+        </h1>
+        <p className="mx-auto mt-3 max-w-lg text-sm leading-relaxed text-ink-secondary">
+          Placement readiness is measured against the expectations for your target role. Choose a career goal first; CareerPilot will then evaluate the evidence available across your preparation.
+        </p>
+        <Link
+          href="/onboarding"
+          className="mt-6 inline-flex min-h-10 items-center gap-2 rounded-md bg-accent-terracotta px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-accent-terracotta-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink-primary focus-visible:ring-offset-2"
+        >
+          Set up career profile
+          <ArrowRight className="h-4 w-4" aria-hidden="true" />
+        </Link>
+      </section>
     );
   }
 
   return (
-    <div
-      data-testid="readiness-insufficient-coverage"
-      className="rounded-3xl border border-warning/30 bg-surface p-8 sm:p-12 text-center max-w-2xl mx-auto shadow-xs space-y-6"
-    >
-      <div className="flex h-14 w-14 mx-auto items-center justify-center rounded-2xl bg-warning-lightest text-warning">
-        <ShieldAlert className="h-7 w-7" />
-      </div>
+    <section className="border-y border-border-hairline bg-surface px-5 py-10 sm:px-8 sm:py-14" data-testid="readiness-insufficient-coverage">
+      <ShieldAlert className="mx-auto h-7 w-7 text-ink-muted" aria-hidden="true" />
+      <p className="mt-3 font-micro text-ink-muted">EVIDENCE COVERAGE</p>
+      <h2 className="mt-2 font-display text-2xl font-bold tracking-[-0.025em] text-ink-primary">
+        Not enough data to calculate readiness
+      </h2>
+      <p className="mx-auto mt-2 max-w-lg text-sm leading-relaxed text-ink-secondary">
+        A numeric readiness score requires at least 60% data coverage. Build evidence by assessing competencies, recording roadmap progress and completing preparation tasks.
+      </p>
 
-      <div className="space-y-2">
-        <span className="inline-flex items-center gap-1 rounded-full bg-warning-lightest border border-warning/30 px-3 py-1 text-xs font-bold text-warning-foreground">
-          Coverage: {coverage}% / 60% Minimum
-        </span>
-        <h2 className="text-xl font-bold text-text-darkest">
-          Not enough data to calculate readiness
-        </h2>
-        <p className="text-sm text-text-secondary leading-relaxed max-w-lg mx-auto">
-          Placement readiness calculations require at least 60% data coverage across your technical skills, roadmap stages, preparation tasks, interview prep, and consistency routine.
-        </p>
-      </div>
-
-      <div className="max-w-md mx-auto space-y-2 text-left bg-surface-secondary/50 border border-border p-4 rounded-2xl">
-        <div className="flex justify-between text-xs font-semibold text-text-secondary">
-          <span>Current Data Availability</span>
-          <span>{coverage}% (Need 60%)</span>
+      <div className="mx-auto mt-6 max-w-md border-y border-border-hairline py-4 text-left">
+        <div className="flex items-center justify-between gap-3 text-xs">
+          <span className="font-semibold text-ink-secondary">Current coverage</span>
+          <strong className="font-display text-xl tabular-nums text-ink-primary">{coverage}% <span className="text-xs font-medium text-ink-muted">/ 60% minimum</span></strong>
         </div>
-        <ProgressBar value={coverage} size="md" color="warning" />
-        <p className="text-[11px] text-text-muted pt-1">
-          Complete initial self-assessments in Skills or log preparation tasks to reach the evaluation threshold.
-        </p>
+        <div className="mt-3">
+          <ProgressBar value={coverage} size="md" color="warning" />
+        </div>
       </div>
 
-      <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
+      <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
         <Link
           href="/skills"
-          className="inline-flex items-center gap-2 rounded-xl bg-accent px-4 py-2 text-xs font-semibold text-white shadow-xs hover:bg-accent-hover transition-colors"
+          className="inline-flex min-h-10 items-center gap-2 rounded-md bg-accent-terracotta px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-accent-terracotta-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink-primary focus-visible:ring-offset-2"
         >
-          <span>Assess Skills (40% Weight)</span>
-          <ArrowRight className="h-3.5 w-3.5" />
+          Assess skills · 40 points
+          <ArrowRight className="h-4 w-4" aria-hidden="true" />
         </Link>
         <Link
           href="/roadmap"
-          className="inline-flex items-center gap-2 rounded-xl border border-border bg-surface px-4 py-2 text-xs font-semibold text-text-secondary hover:bg-surface-secondary transition-colors"
+          className="inline-flex min-h-10 items-center gap-2 rounded-md border border-border-hairline px-4 py-2 text-sm font-semibold text-ink-secondary hover:bg-surface-subtle hover:text-ink-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink-primary"
         >
-          <span>Explore Roadmap (20% Weight)</span>
-          <ArrowRight className="h-3.5 w-3.5" />
+          Explore roadmap
+          <ArrowRight className="h-4 w-4" aria-hidden="true" />
         </Link>
       </div>
-    </div>
+    </section>
   );
 }

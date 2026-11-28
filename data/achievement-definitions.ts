@@ -35,7 +35,7 @@ export const ACHIEVEMENT_DEFINITIONS: AchievementDefinition[] = [
   {
     id: "roadmap-finisher",
     title: "Roadmap Finisher",
-    description: "Complete the complete roadmap.",
+    description: "Complete the entire roadmap.",
     category: "roadmap",
     icon: "Trophy",
   },
@@ -87,7 +87,7 @@ export const ACHIEVEMENT_DEFINITIONS: AchievementDefinition[] = [
     title: "Skill Builder",
     description: "Assess 10 skills.",
     category: "skills",
-    icon: "Sparkles",
+    icon: "Layers",
   },
   {
     id: "skill-coverage",
@@ -156,7 +156,7 @@ export const ACHIEVEMENT_DEFINITIONS: AchievementDefinition[] = [
   {
     id: "interview-ready",
     title: "Interview Ready",
-    description: "Satisfy the EXISTING Interview Ready gate.",
+    description: "Satisfy the existing Interview Ready gate.",
     category: "readiness",
     icon: "Briefcase",
   },

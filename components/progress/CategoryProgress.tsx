@@ -1,5 +1,5 @@
 import React from "react";
-import { Layers, CheckCircle2, AlertTriangle, ArrowUpRight } from "lucide-react";
+import { CheckCircle2, AlertTriangle } from "lucide-react";
 import { CategoryProgressItem } from "@/types";
 import { ProgressBar } from "@/components/ui/ProgressBar";
 
@@ -15,152 +15,78 @@ export function CategoryProgress({
   weakestAreas,
 }: CategoryProgressProps): React.JSX.Element {
   return (
-    <div
-      data-testid="category-progress"
-      className="rounded-3xl border border-border bg-surface p-6 shadow-xs space-y-6"
-    >
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-4 border-b border-border">
-        <div>
-          <div className="flex items-center gap-2">
-            <h2 className="text-lg font-bold text-text-darkest">
-              Category Progress
-            </h2>
-            <span className="rounded-full bg-accent-muted px-2 py-0.5 text-[11px] font-semibold text-accent">
-              Domain Activity Indicator
-            </span>
-          </div>
-          <p className="text-xs text-text-secondary mt-0.5">
-            Category Progress / Activity Indicators across curriculum domains. (Domain-specific preparation activity indicators; not Placement Readiness and not Overall Preparation Progress).
-          </p>
-        </div>
+    <section data-testid="category-progress" className="space-y-5 border-y border-border-hairline bg-surface py-5">
+      <div className="px-4 sm:px-5">
+        <p className="font-micro text-ink-muted">DOMAIN ACTIVITY INDICATORS</p>
+        <h2 className="mt-1 font-display text-xl font-semibold text-ink-primary">Curriculum category progress</h2>
+        <p className="mt-1 max-w-3xl text-xs leading-relaxed text-ink-secondary">
+          Category indicators combine available Roadmap, Task and Skill activity within each domain. They are not separate Placement Readiness scores or a replacement for the overall Preparation Progress formula.
+        </p>
       </div>
 
-      {/* Strongest vs Lagging Summary Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        {/* Strongest */}
-        <div className="p-4 rounded-2xl border border-success/30 bg-success-lightest/40 space-y-3">
-          <div className="flex items-center gap-2 text-xs font-bold text-success">
-            <CheckCircle2 className="h-4 w-4" />
-            <span>Strongest Preparation Domains</span>
+      <div className="grid gap-4 px-4 sm:grid-cols-2 sm:px-5">
+        <div className="min-w-0">
+          <div className="flex items-center gap-2 border-b border-border-hairline pb-2">
+            <CheckCircle2 className="h-4 w-4 text-accent-sage" aria-hidden="true"/>
+            <h3 className="text-xs font-semibold text-ink-primary">Highest activity indicators</h3>
           </div>
-          <div className="space-y-2">
+          <div className="divide-y divide-border-hairline">
             {strongestAreas.map((area) => (
-              <div
-                key={area.category}
-                className="flex items-center justify-between text-xs bg-surface p-2.5 rounded-xl border border-border-light shadow-2xs"
-              >
-                <div>
-                  <span className="font-bold text-text-darkest">{area.category}</span>
-                  <div className="text-[10px] text-text-muted">
-                    {area.roadmapNodesCompleted}/{area.roadmapNodesTotal} nodes • {area.tasksCompleted}/{area.tasksTotal} tasks
-                  </div>
+              <div key={area.category} className="flex items-center justify-between gap-3 py-2.5">
+                <div className="min-w-0">
+                  <p className="text-xs font-semibold text-ink-primary">{area.category}</p>
+                  <p className="mt-0.5 text-[10px] text-ink-muted">{area.roadmapNodesCompleted}/{area.roadmapNodesTotal} nodes · {area.tasksCompleted}/{area.tasksTotal} tasks · {area.skillsAssessed}/{area.skillsTotal} skill records</p>
                 </div>
-                <span className="font-black text-success text-sm">
-                  {area.overallCategoryPercentage}%
-                </span>
+                <strong className="font-display text-lg tabular-nums text-accent-sage">{area.overallCategoryPercentage}%</strong>
               </div>
             ))}
           </div>
         </div>
 
-        {/* Weakest / Lagging */}
-        <div className="p-4 rounded-2xl border border-warning/30 bg-warning-lightest/40 space-y-3">
-          <div className="flex items-center gap-2 text-xs font-bold text-warning-foreground">
-            <AlertTriangle className="h-4 w-4 text-warning" />
-            <span>Lagging Curriculum Domains (Need Attention)</span>
+        <div className="min-w-0">
+          <div className="flex items-center gap-2 border-b border-border-hairline pb-2">
+            <AlertTriangle className="h-4 w-4 text-accent-terracotta" aria-hidden="true"/>
+            <h3 className="text-xs font-semibold text-ink-primary">Lowest activity indicators</h3>
           </div>
-          <div className="space-y-2">
+          <div className="divide-y divide-border-hairline">
             {weakestAreas.map((area) => (
-              <div
-                key={area.category}
-                className="flex items-center justify-between text-xs bg-surface p-2.5 rounded-xl border border-border-light shadow-2xs"
-              >
-                <div>
-                  <span className="font-bold text-text-darkest">{area.category}</span>
-                  <div className="text-[10px] text-text-muted">
-                    {area.roadmapNodesCompleted}/{area.roadmapNodesTotal} nodes • {area.skillsAssessed}/{area.skillsTotal} audited
-                  </div>
+              <div key={area.category} className="flex items-center justify-between gap-3 py-2.5">
+                <div className="min-w-0">
+                  <p className="text-xs font-semibold text-ink-primary">{area.category}</p>
+                  <p className="mt-0.5 text-[10px] text-ink-muted">{area.roadmapNodesCompleted}/{area.roadmapNodesTotal} nodes · {area.tasksCompleted}/{area.tasksTotal} tasks · {area.skillsAssessed}/{area.skillsTotal} skill records</p>
                 </div>
-                <span className="font-black text-warning-foreground text-sm">
-                  {area.overallCategoryPercentage}%
-                </span>
+                <strong className="font-display text-lg tabular-nums text-accent-terracotta">{area.overallCategoryPercentage}%</strong>
               </div>
             ))}
           </div>
         </div>
       </div>
 
-      {/* Full Taxonomy Table / Cards */}
-      <div className="space-y-3 pt-2">
-        <h3 className="text-xs font-bold uppercase tracking-wider text-text-muted">
-          All Curriculum Domains ({categories.length})
-        </h3>
-
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-          {categories.map((cat) => (
-            <div
-              key={cat.category}
-              className="p-4 rounded-2xl border border-border bg-surface-secondary/20 hover:bg-surface-secondary/40 transition-colors space-y-3"
-            >
-              <div className="flex items-center justify-between">
-                <div>
-                  <h4 className="text-sm font-bold text-text-darkest">{cat.category}</h4>
-                  <div className="text-[10px] text-text-muted">
-                    Proportional combination of available sources: 50% Roadmap • 30% Tasks • 20% Skills
-                  </div>
-                </div>
-                <div className="text-right">
-                  <span className="text-base font-extrabold text-text-darkest">
-                    {cat.overallCategoryPercentage}%
-                  </span>
-                </div>
+      <div className="px-4 sm:px-5">
+        <div className="flex items-center justify-between gap-3 border-b border-border-hairline pb-2">
+          <h3 className="font-micro text-ink-muted">ALL CURRICULUM DOMAINS</h3>
+          <span className="text-[11px] tabular-nums text-ink-muted">{categories.length} domains</span>
+        </div>
+        <div className="divide-y divide-border-hairline">
+          {categories.map((category) => (
+            <article key={category.category} data-testid={"category-row-" + category.category.toLowerCase().replace(/\s+/g, "-")} className="grid gap-3 py-3 sm:grid-cols-[minmax(120px,0.65fr)_minmax(0,1.4fr)_minmax(160px,1fr)_56px] sm:items-center sm:gap-4">
+              <div>
+                <h4 className="text-xs font-semibold text-ink-primary">{category.category}</h4>
+                <p className="mt-0.5 text-[10px] text-ink-muted">{category.status === "strongest" ? "Highest-ranked" : category.status === "weakest" ? "Lowest-ranked" : "Developing"}</p>
               </div>
-
-              <ProgressBar
-                value={cat.overallCategoryPercentage}
-                size="sm"
-                color={
-                  cat.overallCategoryPercentage >= 70
-                    ? "success"
-                    : cat.overallCategoryPercentage >= 40
-                    ? "accent"
-                    : "warning"
-                }
-              />
-
-              <div className="grid grid-cols-3 gap-2 pt-1 text-[11px] text-text-muted border-t border-border-light">
-                <div>
-                  <div className="text-[10px] text-text-muted">Roadmap</div>
-                  <div className="font-semibold text-text-secondary mt-0.5">
-                    {cat.roadmapPercentage}%
-                  </div>
-                  <div className="text-[9px] text-text-muted">
-                    {cat.roadmapNodesCompleted}/{cat.roadmapNodesTotal} nodes
-                  </div>
-                </div>
-                <div>
-                  <div className="text-[10px] text-text-muted">Tasks</div>
-                  <div className="font-semibold text-text-secondary mt-0.5">
-                    {cat.taskPercentage}%
-                  </div>
-                  <div className="text-[9px] text-text-muted">
-                    {cat.tasksCompleted}/{cat.tasksTotal} tasks
-                  </div>
-                </div>
-                <div>
-                  <div className="text-[10px] text-text-muted">Audits</div>
-                  <div className="font-semibold text-text-secondary mt-0.5">
-                    {cat.skillAssessmentPercentage}%
-                  </div>
-                  <div className="text-[9px] text-text-muted">
-                    {cat.skillsAssessed}/{cat.skillsTotal} audited
-                  </div>
-                </div>
+              <div className="min-w-0">
+                <ProgressBar value={category.overallCategoryPercentage} size="sm" color={category.overallCategoryPercentage >= 70 ? "success" : category.overallCategoryPercentage >= 40 ? "accent" : "warning"}/>
               </div>
-            </div>
+              <div className="grid grid-cols-3 gap-2 text-[10px] text-ink-muted sm:block">
+                <span className="sm:mr-2">Roadmap {category.roadmapPercentage}%</span>
+                <span className="sm:mr-2">Tasks {category.taskPercentage}%</span>
+                <span>Skills {category.skillAssessmentPercentage}%</span>
+              </div>
+              <strong className="font-display text-lg tabular-nums text-ink-primary sm:text-right">{category.overallCategoryPercentage}%</strong>
+            </article>
           ))}
         </div>
       </div>
-    </div>
+    </section>
   );
 }

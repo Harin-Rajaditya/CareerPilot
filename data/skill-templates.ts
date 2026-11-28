@@ -129,7 +129,7 @@ export const SOFTWARE_ENGINEER_SKILLS: SkillTemplate[] = [
     id: "skill-frontend-framework",
     name: "Frontend Development (React)",
     category: "Development",
-    description: "Component componentization, hooks, state lifecycle management, virtual DOM reconciliation, and routing.",
+    description: "Component composition, hooks, state lifecycle management, virtual DOM reconciliation, and routing.",
     requiredLevel: 3, // Intermediate
     roadmapNodeIds: ["se-dev-react"],
   },

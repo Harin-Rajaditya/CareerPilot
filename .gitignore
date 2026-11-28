@@ -13,7 +13,13 @@ next-env.d.ts
 
 # Testing and coverage
 coverage/
-scratch/*.png
+
+# Scratch-only browser captures and exploratory scripts; keep maintained regression suites
+scratch/*
+!scratch/test-workstream-a-regression.ts
+!scratch/test-fresh-profile-failure-handling.ts
+!scratch/test-fresh-profile-and-timeline.ts
+!scratch/test-final-polish-pass.ts
 
 # Environment files
 .env

@@ -4,77 +4,77 @@
   --font-display: var(--font-manrope), "Manrope", ui-sans-serif, system-ui, sans-serif;
   --font-sans: var(--font-inter), "Inter", ui-sans-serif, system-ui, sans-serif;
 
-  /* Editorial Career-Tech Color System */
-  --color-canvas: #F8F7F4;
+  /* Cool Editorial Career-Tech Color System */
+  --color-canvas: #F2F5F8;
   --color-surface: #FFFFFF;
-  --color-surface-subtle: #F1EFEA;
-  --color-border-hairline: #E5E2DC;
+  --color-surface-subtle: #E8EDF2;
+  --color-border-hairline: #DCE3E9;
 
-  --color-ink-primary: #18181B;
-  --color-ink-secondary: #52525B;
-  --color-ink-muted: #74716A;
+  --color-ink-primary: #202D3A;
+  --color-ink-secondary: #526273;
+  --color-ink-muted: #738293;
 
-  --color-accent-terracotta: #B84F35;
-  --color-accent-terracotta-hover: #A0422B;
+  --color-accent-terracotta: #C47A60;
+  --color-accent-terracotta-hover: #B06950;
 
-  --color-accent-sage: #4A6B5D;
-  --color-accent-sage-subtle: #EEF3F0;
+  --color-accent-sage: #638878;
+  --color-accent-sage-subtle: #EFF5F2;
 
-  --color-accent-steel: #4B6A88;
-  --color-accent-steel-subtle: #EDF2F6;
+  --color-accent-steel: #456B84;
+  --color-accent-steel-subtle: #EBF1F5;
 
   /* Backward-compatible mappings for existing components during transition */
-  --color-background: #F8F7F4;
-  --color-surface-secondary: #F1EFEA;
-  --color-surface-tertiary: #F1EFEA;
-  --color-surface-muted: #F1EFEA;
+  --color-background: #F2F5F8;
+  --color-surface-secondary: #E8EDF2;
+  --color-surface-tertiary: #E8EDF2;
+  --color-surface-muted: #E8EDF2;
 
-  --color-border: #E5E2DC;
-  --color-border-light: #E5E2DC;
-  --color-border-muted: #E5E2DC;
+  --color-border: #DCE3E9;
+  --color-border-light: #DCE3E9;
+  --color-border-muted: #DCE3E9;
 
-  --color-text-primary: #18181B;
-  --color-text-secondary: #52525B;
-  --color-text-muted: #74716A;
-  --color-text-dark: #18181B;
-  --color-text-darkest: #18181B;
-  --color-text-black: #18181B;
+  --color-text-primary: #202D3A;
+  --color-text-secondary: #526273;
+  --color-text-muted: #738293;
+  --color-text-dark: #202D3A;
+  --color-text-darkest: #202D3A;
+  --color-text-black: #202D3A;
 
-  --color-accent: #4B6A88;
-  --color-accent-dark: #3A536B;
-  --color-accent-hover: #3A536B;
-  --color-accent-light: #EDF2F6;
-  --color-accent-muted: #EDF2F6;
+  --color-accent: #456B84;
+  --color-accent-dark: #355368;
+  --color-accent-hover: #355368;
+  --color-accent-light: #EBF1F5;
+  --color-accent-muted: #EBF1F5;
   --color-accent-foreground: #FFFFFF;
 
-  --color-success: #4A6B5D;
-  --color-success-dark: #3B554A;
-  --color-success-light: #EEF3F0;
-  --color-success-lightest: #EEF3F0;
-  --color-success-foreground: #4A6B5D;
+  --color-success: #638878;
+  --color-success-dark: #4F6D60;
+  --color-success-light: #EFF5F2;
+  --color-success-lightest: #EFF5F2;
+  --color-success-foreground: #638878;
 
-  --color-info: #4B6A88;
-  --color-info-dark: #3A536B;
-  --color-info-light: #EDF2F6;
-  --color-info-lightest: #EDF2F6;
-  --color-info-foreground: #4B6A88;
+  --color-info: #456B84;
+  --color-info-dark: #355368;
+  --color-info-light: #EBF1F5;
+  --color-info-lightest: #EBF1F5;
+  --color-info-foreground: #456B84;
 
-  --color-warning: #D97706;
-  --color-warning-light: #FEF3C7;
-  --color-warning-foreground: #92400E;
+  --color-warning: #B5855A;
+  --color-warning-light: #F7F2EE;
+  --color-warning-foreground: #8C5B32;
 
-  --color-error: #B84F35;
-  --color-error-light: #FDF2E9;
-  --color-error-foreground: #B84F35;
+  --color-error: #C47A60;
+  --color-error-light: #FAF0EC;
+  --color-error-foreground: #C47A60;
 
-  --color-roadmap-complete: #4A6B5D;
-  --color-roadmap-active: #4B6A88;
-  --color-roadmap-available: #4B6A88;
-  --color-roadmap-locked: #74716A;
+  --color-roadmap-complete: #638878;
+  --color-roadmap-active: #456B84;
+  --color-roadmap-available: #456B84;
+  --color-roadmap-locked: #738293;
 
-  --color-priority-high: #B84F35;
+  --color-priority-high: #C47A60;
   --color-priority-medium: #D97706;
-  --color-priority-low: #4B6A88;
+  --color-priority-low: #456B84;
 
   --radius-sm: 4px;
   --radius-md: 8px;

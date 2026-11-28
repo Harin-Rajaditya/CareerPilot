@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState, useMemo } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { loadState, saveState, getDefaultState } from "@/lib/storage";
 import {
   evaluateAchievements,
@@ -27,12 +27,11 @@ export default function AchievementsPage(): React.JSX.Element {
   const [categoryFilter, setCategoryFilter] = useState<CategoryFilter>("all");
   const [searchQuery, setSearchQuery] = useState("");
 
-  // Load state and sync achievements on mount
   useEffect(() => {
     const currentState = loadState();
-
-    // Check and persist any newly unlocked achievements
     const { updatedState, newlyEarned } = syncAchievements(currentState);
+
+    // Persist only when the canonical engine discovers new permanent records.
     if (newlyEarned.length > 0) {
       saveState(updatedState);
       setState(updatedState);
@@ -43,51 +42,55 @@ export default function AchievementsPage(): React.JSX.Element {
     setIsLoaded(true);
   }, []);
 
-  // Pure evaluation of current achievements
-  const evaluation: AchievementEvaluationResult = useMemo(() => {
-    return evaluateAchievements(state);
-  }, [state]);
+  const evaluation: AchievementEvaluationResult = useMemo(
+    () => evaluateAchievements(state),
+    [state]
+  );
 
-  // Filtered achievements
   const filteredItems = useMemo(() => {
     const query = searchQuery.trim().toLowerCase();
 
     return evaluation.items.filter((item) => {
-      // 1. Status Filter
       if (statusFilter === "earned" && !item.isEarned) return false;
       if (statusFilter === "locked" && item.isEarned) return false;
 
-      // 2. Category Filter
       if (categoryFilter !== "all" && item.definition.category !== categoryFilter) {
         return false;
       }
 
-      // 3. Search Query
       if (query) {
-        const titleMatch = item.definition.title.toLowerCase().includes(query);
-        const descMatch = item.definition.description.toLowerCase().includes(query);
-        const catMatch = item.definition.category.toLowerCase().includes(query);
-        if (!titleMatch && !descMatch && !catMatch) return false;
+        const searchable = [
+          item.definition.id,
+          item.definition.title,
+          item.definition.description,
+          item.definition.category,
+          item.progressLabel,
+        ].join(" ").toLowerCase();
+        if (!searchable.includes(query)) return false;
       }
 
       return true;
     });
   }, [evaluation.items, statusFilter, categoryFilter, searchQuery]);
 
-  const handleResetFilters = () => {
+  const handleResetFilters = (): void => {
     setStatusFilter("all");
     setCategoryFilter("all");
     setSearchQuery("");
   };
 
-  const handleExportData = () => {
-    downloadCareerPilotStateJson(state);
-  };
+  const handleExportData = (): boolean => downloadCareerPilotStateJson(state);
 
   if (!isLoaded) {
     return (
-      <div className="min-h-[70vh] flex items-center justify-center">
-        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-accent" />
+      <div className="mx-auto w-full max-w-6xl space-y-5 px-4 py-7 sm:px-6" aria-label="Loading achievements" aria-busy="true">
+        <div className="h-24 animate-pulse border-y border-border-hairline bg-surface-subtle"/>
+        <div className="h-20 animate-pulse border-y border-border-hairline bg-surface-subtle"/>
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          {Array.from({ length: 6 }, (_, index) => (
+            <div key={index} className="h-44 animate-pulse border-y border-border-hairline bg-surface"/>
+          ))}
+        </div>
       </div>
     );
   }
@@ -95,31 +98,34 @@ export default function AchievementsPage(): React.JSX.Element {
   const remainingCount = evaluation.totalCount - evaluation.earnedCount;
 
   return (
-    <div className="min-h-screen bg-background">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
-        {/* Header & Export CTA */}
-        <AchievementHeader
-          earnedCount={evaluation.earnedCount}
-          totalCount={evaluation.totalCount}
-          completionPercentage={evaluation.completionPercentage}
-          onExport={handleExportData}
-        />
+    <div className="mx-auto w-full max-w-6xl space-y-6 px-4 py-7 sm:px-6" data-testid="achievements-page">
+      <AchievementHeader
+        earnedCount={evaluation.earnedCount}
+        totalCount={evaluation.totalCount}
+        completionPercentage={evaluation.completionPercentage}
+        onExport={handleExportData}
+      />
 
-        {/* Statistical Summary Cards */}
-        <AchievementStats
-          totalCount={evaluation.totalCount}
-          earnedCount={evaluation.earnedCount}
-          remainingCount={remainingCount}
-          completionPercentage={evaluation.completionPercentage}
-        />
+      <AchievementStats
+        totalCount={evaluation.totalCount}
+        earnedCount={evaluation.earnedCount}
+        remainingCount={remainingCount}
+        completionPercentage={evaluation.completionPercentage}
+      />
 
-        {/* Latest Achievement Banner */}
-        <LatestAchievement latest={evaluation.latestEarned} />
+      <LatestAchievement latest={evaluation.latestEarned}/>
 
-        {/* Domain Progress Breakdown */}
-        <AchievementProgress items={evaluation.items} />
+      <AchievementProgress items={evaluation.items}/>
 
-        {/* Filter Toolbar */}
+      <div className="space-y-3">
+        <div>
+          <p className="font-micro text-ink-muted">RECOGNITION ARCHIVE</p>
+          <h2 className="mt-1 font-display text-xl font-semibold text-ink-primary">Milestone catalog</h2>
+          <p className="mt-1 text-xs leading-relaxed text-ink-secondary">
+            Unlock criteria are evaluated from your existing preparation records. Earned recognitions remain in your history.
+          </p>
+        </div>
+
         <AchievementFilters
           statusFilter={statusFilter}
           onStatusChange={setStatusFilter}
@@ -130,11 +136,7 @@ export default function AchievementsPage(): React.JSX.Element {
           totalFiltered={filteredItems.length}
         />
 
-        {/* Achievement Grid / Empty State */}
-        <AchievementGrid
-          items={filteredItems}
-          onResetFilters={handleResetFilters}
-        />
+        <AchievementGrid items={filteredItems} onResetFilters={handleResetFilters}/>
       </div>
     </div>
   );

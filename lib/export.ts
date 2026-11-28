@@ -46,16 +46,22 @@ export function exportCareerPilotStateCsv(state: CareerPilotState): string {
   lines.push("Email," + escapeCsv(state.profile?.email || "Not Specified"));
   lines.push("College," + escapeCsv(state.profile?.college || "Not Specified"));
   lines.push("Degree / Branch," + escapeCsv(`${state.profile?.degree || state.onboardingProfile?.personal?.degree || ""} ${state.profile?.department || state.onboardingProfile?.personal?.branch || ""}`.trim() || "Not Specified"));
-  lines.push("Target Role," + escapeCsv(state.careerGoal?.roleName || state.profile?.targetRole || state.onboardingProfile?.careerGoal?.targetRole || "Software Development Engineer (SDE)"));
+  const targetRole =
+    state.careerGoal?.roleName?.trim() ||
+    state.profile?.targetRole?.trim() ||
+    state.onboardingProfile?.careerGoal?.targetRole?.trim() ||
+    undefined;
+  lines.push("Target Role," + escapeCsv(targetRole || "Not Selected"));
   lines.push("Placement Timeline," + escapeCsv(state.careerGoal?.targetDate || state.profile?.targetPlacementDate || state.onboardingProfile?.careerGoal?.placementTimeline || "Not Specified"));
 
-  const targetRole = state.careerGoal?.roleName || state.profile?.targetRole || "Software Development Engineer (SDE)";
   const readiness = calculatePlacementReadiness(state);
   const progress = calculatePreparationProgress(state);
   const consistency = calculateConsistencyAnalytics(state.activityHistory || []);
 
-  lines.push("Placement Readiness Score," + escapeCsv(readiness.hasNumericScore ? readiness.displayScore : "Provisional (<60% Data Coverage)"));
-  lines.push("Placement Readiness Level," + escapeCsv(readiness.level));
+  lines.push("Placement Readiness Score," + escapeCsv(targetRole
+    ? readiness.hasNumericScore ? readiness.displayScore : "Not Available (<60% Evidence Coverage)"
+    : "Not Calculated (Target Role Not Selected)"));
+  lines.push("Placement Readiness Level," + escapeCsv(targetRole ? readiness.level : "Not Calculated (Target Role Not Selected)"));
   lines.push("Preparation Progress Score," + escapeCsv(progress.hasNumericScore ? `${progress.displayScore}%` : "In Progress"));
   lines.push("Preparation Progress Band," + escapeCsv(progress.bandLabel));
   lines.push("Current Streak (Days)," + escapeCsv(consistency.currentStreak));
@@ -68,19 +74,23 @@ export function exportCareerPilotStateCsv(state: CareerPilotState): string {
   lines.push("SKILL COMPETENCY & GAP ANALYSIS");
   lines.push(["Skill ID", "Skill Name", "Category", "Required Level", "Current Level", "Skill Gap", "Status"].map(escapeCsv).join(","));
 
-  const skillTemplate = getSkillTemplate(state.careerGoal?.roleId, targetRole);
-  const derivedSkills = deriveAllSkills(skillTemplate, state.skills || []);
+  if (targetRole) {
+    const skillTemplate = getSkillTemplate(state.careerGoal?.roleId, targetRole);
+    const derivedSkills = deriveAllSkills(skillTemplate, state.skills || []);
 
-  for (const skill of derivedSkills) {
-    lines.push([
-      skill.id,
-      skill.name,
-      skill.category,
-      `L${skill.requiredLevel} (${SKILL_LEVEL_NAMES[skill.requiredLevel] || ""})`,
-      `L${skill.currentLevel} (${SKILL_LEVEL_NAMES[skill.currentLevel] || ""})`,
-      skill.gap,
-      skill.status,
-    ].map(escapeCsv).join(","));
+    for (const skill of derivedSkills) {
+      lines.push([
+        skill.id,
+        skill.name,
+        skill.category,
+        `L${skill.requiredLevel} (${SKILL_LEVEL_NAMES[skill.requiredLevel] || ""})`,
+        `L${skill.currentLevel} (${SKILL_LEVEL_NAMES[skill.currentLevel] || ""})`,
+        skill.gap,
+        skill.status,
+      ].map(escapeCsv).join(","));
+    }
+  } else {
+    lines.push("No target role selected; role-specific skills are not included.");
   }
   lines.push("");
 
@@ -90,20 +100,24 @@ export function exportCareerPilotStateCsv(state: CareerPilotState): string {
   lines.push("CAREER ROADMAP PROGRESS");
   lines.push(["Stage", "Milestone ID", "Title", "Category", "Estimated Hours", "Status"].map(escapeCsv).join(","));
 
-  const roadmapTemplate = getRoadmapTemplate(state.careerGoal?.roleId, targetRole);
-  const derivedRoadmap = calculateDerivedRoadmap(roadmapTemplate, state.roadmap);
+  if (targetRole) {
+    const roadmapTemplate = getRoadmapTemplate(state.careerGoal?.roleId, targetRole);
+    const derivedRoadmap = calculateDerivedRoadmap(roadmapTemplate, state.roadmap);
 
-  for (const stage of derivedRoadmap.stages) {
-    for (const node of stage.nodes) {
-      lines.push([
-        `Stage 0${stage.stageNumber}: ${stage.title}`,
-        node.id,
-        node.title,
-        node.category,
-        node.estimatedHours,
-        node.status,
-      ].map(escapeCsv).join(","));
+    for (const stage of derivedRoadmap.stages) {
+      for (const node of stage.nodes) {
+        lines.push([
+          `Stage 0${stage.stageNumber}: ${stage.title}`,
+          node.id,
+          node.title,
+          node.category,
+          node.estimatedHours,
+          node.status,
+        ].map(escapeCsv).join(","));
+      }
     }
+  } else {
+    lines.push("No target role selected; role-specific roadmap milestones are not included.");
   }
   lines.push("");
 

@@ -20,6 +20,9 @@ export const metadata: Metadata = {
   title: "CareerPilot — Student Career Roadmap & Placement Readiness",
   description:
     "Student Career Roadmap and Placement Readiness Tracking System. Track preparation, bridge skill gaps, and get interview-ready.",
+  icons: {
+    icon: "/icon.svg",
+  },
 };
 
 export default function RootLayout({

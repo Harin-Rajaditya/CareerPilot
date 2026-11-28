@@ -636,6 +636,38 @@ export type AchievementState = {
   maxProgress: number;
 };
 
+export type EvidenceType =
+  | "github_repo"
+  | "project"
+  | "certificate"
+  | "document"
+  | "assessment"
+  | "other";
+
+export type EvidenceReviewStatus =
+  | "self_assessed"
+  | "reviewed_by_student";
+
+export type EvidenceRecord = {
+  id: string;
+  title: string;
+  type: EvidenceType;
+  description: string;
+  url?: string;
+  date?: string;
+  skillIds: string[];
+  reviewStatus: EvidenceReviewStatus;
+  createdAt: string;
+  updatedAt: string;
+};
+
+export type EvidenceStatistics = {
+  totalCount: number;
+  skillsWithEvidenceCount: number;
+  skillsWithoutEvidenceCount: number;
+  byType: Record<EvidenceType, number>;
+};
+
 export type UserPreferences = {
   theme: "light";
   emailReminders: boolean;
@@ -654,5 +686,6 @@ export type CareerPilotState = {
   progressSnapshots: (ReadinessSnapshot | ProgressSnapshot)[];
   achievements: AchievementRecord[];
   preferences: UserPreferences;
+  evidence?: EvidenceRecord[];
   updatedAt: string;
 };

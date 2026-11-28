@@ -93,8 +93,7 @@ export function TaskEmptyState({
   return (
     <div className="border-y border-border-hairline bg-surface px-5 py-10 text-center sm:px-8 sm:py-12" data-testid="tasks-empty">
       <Plus className="mx-auto h-7 w-7 text-accent-steel" aria-hidden="true" />
-      <p className="mt-3 font-micro text-ink-muted">PREPARATION WORKSPACE</p>
-      <h3 className="mt-2 font-display text-xl font-semibold text-ink-primary">No preparation tasks yet</h3>
+      <h3 className="mt-3 font-display text-xl font-semibold text-ink-primary">No preparation tasks yet</h3>
       <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-ink-secondary">
         Add a concrete practice task or study deliverable to turn your preparation plan into focused work.
       </p>

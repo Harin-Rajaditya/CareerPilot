@@ -120,7 +120,7 @@ export function PreparationRating({
               </div>
 
               <div className="text-xs font-semibold text-accent sm:text-right shrink-0">
-                Current: <span className="underline decoration-accent/40">{currentLevel}</span>
+                Current: <span>{currentLevel}</span>
               </div>
             </div>
 

@@ -31,28 +31,28 @@ CareerPilot balances two primary attributes:
 
 ## 3. Color Tokens and Semantic Usage
 
-### Core Semantic Palette
+### Core Semantic Palette (Cool Light Technical Refresh — Stage 9)
 
 | Token | CSS Variable | Hex | Semantic Role & Purpose |
 |---|---|---|---|
-| **Canvas** | `--color-canvas` | `#F8F7F4` | Global viewport background; warm off-white canvas |
+| **Canvas** | `--color-canvas` | `#F2F5F8` | Global viewport background; cool off-white technical canvas |
 | **Surface** | `--color-surface` | `#FFFFFF` | Primary card and workspace surfaces |
-| **Surface Subtle** | `--color-surface-subtle` | `#F1EFEA` | Secondary surfaces, table headers, hover states, muted badges |
-| **Border Hairline** | `--color-border-hairline` | `#E5E2DC` | 1px structural dividing lines and container outlines |
-| **Ink Primary** | `--color-ink-primary` | `#18181B` | High-contrast headings, active icons, primary content |
-| **Ink Secondary** | `--color-ink-secondary` | `#52525B` | Standard body prose, table cell text, secondary labels |
-| **Ink Muted** | `--color-ink-muted` | `#74716A` | Timestamps, micro-labels, breadcrumbs, unselected metadata |
-| **Terracotta** | `--color-accent-terracotta` | `#B84F35` | Primary action button, urgent readiness gate blockers |
-| **Terracotta Hover** | `--color-accent-terracotta-hover` | `#A0422B` | Hover state for primary Terracotta CTAs |
-| **Sage** | `--color-accent-sage` | `#4A6B5D` | Milestone completion, ready gate status, verified skills |
-| **Sage Subtle** | `--color-accent-sage-subtle` | `#EEF3F0` | Completion pill backgrounds and success indicator containers |
-| **Steel Blue** | `--color-accent-steel` | `#4B6A88` | Technical prerequisites, in-progress tasks, informational badges |
-| **Steel Subtle** | `--color-accent-steel-subtle` | `#EDF2F6` | Technical metadata backgrounds, informational containers |
+| **Surface Subtle** | `--color-surface-subtle` | `#E8EEF3` | Secondary surfaces, table headers, hover states, muted badges |
+| **Border Hairline** | `--color-border-hairline` | `#DCE3E9` | 1px structural dividing lines and container outlines |
+| **Ink Primary** | `--color-ink-primary` | `#202D3A` | High-contrast headings, active icons, primary content (navy-charcoal) |
+| **Ink Secondary** | `--color-ink-secondary` | `#526273` | Standard body prose, table cell text, secondary labels |
+| **Ink Muted** | `--color-ink-muted` | `#738293` | Timestamps, micro-labels, breadcrumbs, unselected metadata |
+| **Terracotta** | `--color-accent-terracotta` | `#C47A60` | Primary action button, urgent readiness gate blockers |
+| **Terracotta Hover** | `--color-accent-terracotta-hover` | `#AD654C` | Hover state for primary Terracotta CTAs |
+| **Sage** | `--color-accent-sage` | `#638878` | Milestone completion, ready gate status, verified skills |
+| **Sage Subtle** | `--color-accent-sage-subtle` | `#EAF1EE` | Completion pill backgrounds and success indicator containers |
+| **Steel Blue** | `--color-accent-steel` | `#456B84` | Technical prerequisites, in-progress tasks, informational badges |
+| **Steel Subtle** | `--color-accent-steel-subtle` | `#E4ECF1` | Technical metadata backgrounds, informational containers |
 
 ### Accent Color Restrictions
 - **Terracotta Rule**: Allowed on at most **one** primary CTA per viewport, plus critical blocker callouts. Strictly forbidden for navigation links, secondary buttons, normal roadmap nodes, or casual icons.
 - **No Gradients**: Multi-color gradients, neon accents, and purple/indigo SaaS tropes are strictly prohibited.
-- **Active Navigation Rule**: Active desktop navigation uses Ink Primary (`#18181B`) with a hairline indicator, never Terracotta.
+- **Active Navigation Rule**: Active desktop navigation uses Ink Primary (`#202D3A`) with a hairline indicator, never Terracotta.
 
 ### Backward-Compatible Transitional Aliases
 During the staged redesign transition:
@@ -320,7 +320,54 @@ Editorial design avoids aggressively rounded "pill" surfaces on large containers
   - Removed the unconfigured Tasks page's hardcoded SDE label and suppresses task-to-roadmap associations until a target role is selected, avoiding links into an implicit default template.
   - Mobile milestone/task actions and drawer close controls use larger touch targets; prerequisite navigation uses semantic keyboard-operable buttons.
   - Preserved `careerpilot:v1:state`, roadmap prerequisites, task lifecycle, routes, calculations, and all underlying data models.
-- [ ] **Stage 5 — Skills and Readiness**: Redesign the competency matrix and diagnostic readiness report.
-- [ ] **Stage 6 — Progress and Achievements**: Redesign preparation analytics, history, and recognition archive.
-- [ ] **Stage 7 — Profile, Report, and Landing**: Refine the remaining public and workspace experiences.
-- [ ] **Stage 8 — Quality Pass**: Full responsive, accessibility, performance, and functional regression audit.
+- [x] **Stage 5 — Skills and Readiness**:
+  - Skills workspace redesigned as a role-specific competency matrix with average proficiency and gap-status distribution, underline filters, search/domain/sort controls, and divided benchmark rows.
+  - Preserved five-level self-assessment, notes, skill detail drawer, Roadmap milestone links, Task links, and the existing skill update/storage operations.
+  - Removed the unconfigured Skills page's implicit SDE fallback. No role-specific template is loaded or student skill records initialized until a career goal exists; the page shows profile setup guidance instead.
+  - Removed misleading per-skill `Last updated` metadata from competency rows; drawer dates are labelled record timestamps because default initialized records can also carry timestamps.
+  - Readiness workspace redesigned as a diagnostic score report with five weighted dimension contributions, explicit evidence availability, provisional coverage, gate checklist, deterministic recommendations, strengths/blockers, and daily snapshot history.
+  - Readiness coverage distinguishes active-dimension availability from skill-record timestamp coverage and explains that a stored timestamp alone does not confirm an explicit self-assessment.
+  - Readiness route now resolves the target role using the canonical engine's existing source precedence: career goal, student profile, then onboarding profile.
+  - Preserved readiness weights (40/20/15/15/10), coverage threshold (60%), provisional score rules, all five Interview Ready gates, level thresholds, recommendation ordering, and daily snapshot behavior.
+  - No changes to `lib/skills.ts`, `lib/readiness.ts`, storage methods, `types/index.ts`, the `careerpilot:v1:state` key, or underlying data models.
+- [x] **Stage 6 — Progress and Achievements**:
+  - Redesigned Preparation Progress as a weighted contribution ledger with explicit provisional coverage, missing-dimension handling, and a clear distinction from Placement Readiness.
+  - Reworked the daily snapshot trend into a compact historical comparison with 7/30/90-day and all-time windows; kept progress snapshots separate from readiness snapshots.
+  - Reframed category analytics as eight curriculum-domain activity indicators, with Roadmap/Task/Skill detail and strongest/weakest rankings.
+  - Replaced the inaccurate 28-day heatmap (the engine exposes at most 14 recent date strings) with honest streak/active-day metrics and a recent-active-date list.
+  - Refined deterministic insights, ordered focus priorities, and chronological activity history; added Achievement events to the activity category filters.
+  - Rebuilt the 23-achievement archive with six-domain attainment, search/status/category filters, earned/locked states, rule-based progress labels, and recorded earned dates.
+  - Kept the JSON state export and now reports success/failure from the actual download helper result.
+  - Corrected current/longest streak grammar to display singular "day" for a value of one.
+  - Progress now calls the existing storage-level `syncStoredAchievements()` helper before rendering its stored earned count, matching the Achievement Hall synchronization and preserving save-only-on-new-record behavior.
+  - Verified initial Progress synchronization, identical counts across Progress/Achievements, and no duplicate earned records or activity events on repeat visits.
+  - Aligned Progress page role resolution with the existing career goal/profile/onboarding precedence; suppresses the category view when only onboarding data is present because its existing helper falls back to SDE.
+  - Preserved 50/30/20 progress weights, 60% minimum numeric coverage, provisional calculation, progress-band thresholds, daily snapshot idempotency/immutability, all six achievement categories, all 23 definitions and thresholds, permanent earned records, and the existing careerpilot:v1:state contract.
+  - No Stage 6 changes to lib/progress.ts, lib/achievements.ts, data/achievement-definitions.ts, types/index.ts, or storage schemas.
+- [x] **Stage 7 — Profile, Report, and Landing**:
+  - Refined Profile presentation with semantic Editorial Career-Tech tokens, responsive profile sections, accessible feedback, and the existing local save/edit behavior.
+  - Removed implicit SDE defaults from the no-role Report view; role-specific scores, skill gaps, roadmap stages, and CSV sections now remain uncalculated until a target role exists.
+  - Preserved the readiness/progress engines, exports, LocalStorage contract, and printable dossier; clarified that saved skill timestamps do not confirm explicit assessment.
+  - Rebuilt the public landing preview using real roadmap-template structure and readiness-engine contribution weights, with no fabricated student identity or progress metrics.
+  - Owner visual review approved Landing, Profile, Report and initial Onboarding at 1440×900 and/or 390×844; no horizontal overflow at the inspected viewport sizes.
+  - Report print preview confirmed a two-page Letter portrait dossier with workspace navigation and footer omitted and no clipping; the second page has substantial remaining whitespace in the empty-profile case.
+  - Browser review reported zero console messages/issues; the Report network panel showed 38 requests / 18,004 bytes, with visible responses 200 and no visible failed or 4xx/5xx entries. The captured request list was not exhaustive.
+  - Two consecutive sequential production builds passed after the Stage 7 implementation, each generating all 14 routes and exiting 0. The earlier intermittent Windows `EPERM` was not reproduced; its root cause remains unconfirmed.
+  - Stage 7 approved after owner visual review; all Stage 5–7 work remains uncommitted.
+- [x] **Stage 8 — Quality Pass**: Full responsive, accessibility, performance, and functional regression audit.
+  - Exercised all 11 public and workspace routes at 320, 360, 390, 640, 768, 1024, 1280, and 1440px (88 route/viewport combinations); all returned successfully with one main landmark, a page-level H1, named visible controls, and no horizontal overflow or broken images.
+  - Corrected the no-role empty states on Roadmap, Skills, Readiness, and Progress to expose a page-level H1 while preserving the existing text and styling.
+  - Verified the mobile navigation focus cycle in both directions, Escape dismissal, and focus restoration; verified isolated task create/complete/refresh/reopen/delete persistence, blank onboarding validation, corrupt-storage recovery, the 23-item achievement catalog and status filter, and report print visibility.
+  - Production browser suite passed 543/543 checks. Captured zero page exceptions, console errors/warnings, failed requests, or 4xx/5xx responses.
+  - TypeScript passed. An isolated production build compiled and generated all 14 routes with exit code 0 without replacing the active server build.
+  - Local, unthrottled production navigation DCL medians were 19–22ms across routes; this is a browser smoke measurement, not a Lighthouse or throttled-network assessment.
+  - `npm run lint` remains unavailable because the script calls the removed `next lint` command in Next.js 16 and the project has no standalone ESLint configuration/dependency. No packages were added.
+- [x] **Stage 9 — Evidence Management System & Global Theme Refresh (Final Development Phase)**:
+  - Implemented the complete local-first Evidence Management System (`/evidence`), allowing students to link concrete artifacts (GitHub repos, live projects, certificates, notes/docs, assessment scores) to skills.
+  - Introduced transparent authenticity labeling distinguishing between student self-review and external third-party verification.
+  - Implemented client-side safe URL validation enforcing `http:` and `https:` schemes and blocking dangerous protocols (`javascript:`, `data:`, `file:`).
+  - Integrated evidence counts and drawer link-outs into the Skills matrix (`/skills`) and added the Portfolio Evidence Grounding diagnostic block to Readiness (`/readiness`).
+  - Confirmed strict mathematical invariance of the Readiness scoring engine (adding or removing evidence does not artificially manipulate the 0–100 score or gate criteria).
+  - Refreshed the global application theme to a cool light technical palette (`#F2F5F8` canvas, `#FFFFFF` surface, `#202D3A` primary ink, `#DCE3E9` hairline borders, `#456B84` steel, `#638878` sage, `#C47A60` terracotta).
+  - Added the Evidence entry to desktop and mobile navigation with optimized responsive spacing, achieving 0px horizontal overflow across all 7 viewports (320px, 360px, 390px, 430px, 768px, 1024px, 1440px).
+  - All 15 routes pre-rendered successfully in production build; full 62/62 browser test suite passed.

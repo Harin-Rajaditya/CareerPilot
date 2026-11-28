@@ -15,117 +15,63 @@ export function ReadinessGateBlockers({
   const isHighScorer = score >= 80;
 
   return (
-    <div
-      data-testid="interview-ready-gate"
-      className="rounded-2xl border border-border bg-surface p-6 shadow-xs space-y-5"
-    >
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+    <section data-testid="interview-ready-gate" className="space-y-4 border-y border-border-hairline py-5">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <div className="flex items-center gap-2">
-            <h2 className="text-lg font-bold text-text-darkest">
-              Interview Ready Gate Criteria
-            </h2>
-            {isEligible ? (
-              <span className="inline-flex items-center gap-1 rounded-full bg-success-lightest border border-success/30 px-2.5 py-0.5 text-xs font-semibold text-success">
-                <ShieldCheck className="h-3.5 w-3.5" />
-                All Gates Passed
-              </span>
-            ) : (
-              <span className="inline-flex items-center gap-1 rounded-full bg-warning-lightest border border-warning/30 px-2.5 py-0.5 text-xs font-semibold text-warning-foreground">
-                <Lock className="h-3.5 w-3.5" />
-                {gate.blockers.length} Gate(s) Blocking
-              </span>
-            )}
-          </div>
-          <p className="text-xs text-text-secondary mt-1">
-            Reaching 80+ points alone does not confer Interview Ready status. All 5 criteria below must strictly pass.
+          <p className="font-micro text-ink-muted">ELIGIBILITY CHECKLIST</p>
+          <h2 className="mt-1 font-display text-xl font-semibold text-ink-primary">Interview Ready gate</h2>
+          <p className="mt-1 max-w-2xl text-xs leading-relaxed text-ink-secondary">
+            An 80+ score is necessary but not sufficient. All five mandatory conditions must pass before Interview Ready status is granted.
           </p>
         </div>
-
-        {isHighScorer && !isEligible && (
-          <div className="text-xs font-semibold text-warning-foreground bg-warning-lightest border border-warning/30 px-3 py-1.5 rounded-xl shrink-0">
-            Score is 80+ but tier clamped to Advanced
-          </div>
-        )}
+        <div className={"inline-flex items-center gap-1.5 text-xs font-semibold " + (isEligible ? "text-accent-sage" : "text-ink-secondary")}>
+          {isEligible ? (
+            <ShieldCheck className="h-4 w-4" aria-hidden="true" />
+          ) : (
+            <Lock className="h-4 w-4" aria-hidden="true" />
+          )}
+          {isEligible ? "All five gates passed" : `${gate.blockers.length} ${gate.blockers.length === 1 ? "gate" : "gates"} unmet`}
+        </div>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
-        {gate.conditions.map((condition) => {
+      {isHighScorer && !isEligible && (
+        <div className="flex items-start gap-2 border-l-2 border-accent-terracotta bg-accent-terracotta/10 px-3 py-2.5 text-xs text-ink-primary">
+          <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-accent-terracotta" aria-hidden="true" />
+          <span>Score is 80+ but tier is held at Advanced until every eligibility condition passes.</span>
+        </div>
+      )}
+
+      <div className="divide-y divide-border-hairline border-y border-border-hairline bg-surface">
+        {gate.conditions.map((condition, index) => {
           const passed = condition.passed;
           return (
-            <div
+            <article
               key={condition.id}
-              data-testid={`gate-condition-${condition.id}`}
-              className={`flex items-start gap-3 rounded-xl border p-3.5 transition-colors ${
-                passed
-                  ? "border-success/20 bg-success-lightest/40"
-                  : "border-border bg-surface-secondary/40"
-              }`}
+              data-testid={"gate-condition-" + condition.id}
+              className="grid gap-2 px-3 py-3 sm:grid-cols-[minmax(180px,0.9fr)_minmax(0,1.5fr)_auto] sm:items-center sm:gap-4 sm:px-4"
             >
-              <div className="mt-0.5 shrink-0">
+              <div className="flex items-center gap-2.5">
+                <span className="font-micro tabular-nums text-ink-muted">{String(index + 1).padStart(2, "0")}</span>
                 {passed ? (
-                  <CheckCircle2 className="h-4 w-4 text-success" />
+                  <CheckCircle2 className="h-4 w-4 shrink-0 text-accent-sage" aria-hidden="true" />
                 ) : (
-                  <XCircle className="h-4 w-4 text-warning" />
+                  <XCircle className="h-4 w-4 shrink-0 text-ink-muted" aria-hidden="true" />
                 )}
+                <h3 className="text-xs font-semibold text-ink-primary">{condition.label}</h3>
               </div>
-
-              <div className="flex-1 min-w-0">
-                <div className="flex items-center justify-between gap-2">
-                  <h3 className="text-xs font-bold text-text-darkest truncate">
-                    {condition.label}
-                  </h3>
-                  <span
-                    className={`text-[10px] font-bold px-1.5 py-0.5 rounded ${
-                      passed
-                        ? "bg-success-lightest text-success"
-                        : "bg-surface-secondary text-text-muted"
-                    }`}
-                  >
-                    {passed ? "PASSED" : "UNMET"}
-                  </span>
-                </div>
-
-                {condition.reason && (
-                  <p className="text-[11px] text-text-secondary mt-1">
-                    {condition.reason}
-                  </p>
-                )}
-
-                <div className="mt-2 flex items-center justify-between text-[11px] border-t border-border-light pt-1.5 text-text-muted">
-                  <span>Requirement: {condition.requiredValue}</span>
-                  <span
-                    className={`font-semibold ${
-                      passed ? "text-success" : "text-warning-foreground"
-                    }`}
-                  >
-                    Actual: {condition.currentValue}
-                  </span>
-                </div>
+              <div className="min-w-0">
+                {condition.reason && <p className="text-[11px] leading-relaxed text-ink-secondary">{condition.reason}</p>}
+                <p className="mt-1 text-[10px] text-ink-muted">
+                  Required: {condition.requiredValue} <span aria-hidden="true">·</span> Actual: <strong className="font-semibold text-ink-secondary">{condition.currentValue}</strong>
+                </p>
               </div>
-            </div>
+              <span className={"text-[10px] font-semibold uppercase tracking-[0.08em] sm:text-right " + (passed ? "text-accent-sage" : "text-ink-muted")}>
+                {passed ? "Passed" : "Unmet"}
+              </span>
+            </article>
           );
         })}
       </div>
-
-      {!isEligible && gate.blockers.length > 0 && (
-        <div
-          data-testid="gate-blockers-summary"
-          className="rounded-xl border border-warning/30 bg-warning-lightest/50 p-4 space-y-2 text-xs text-warning-foreground"
-        >
-          <div className="flex items-center gap-2 font-bold">
-            <AlertTriangle className="h-4 w-4 text-warning shrink-0" />
-            <span>Why You Are Not Interview Ready:</span>
-          </div>
-          <ul className="list-disc list-inside space-y-1 text-[11px] pl-1">
-            {gate.blockers.map((blocker, index) => (
-              <li key={index} className="leading-relaxed">
-                {blocker}
-              </li>
-            ))}
-          </ul>
-        </div>
-      )}
-    </div>
+    </section>
   );
 }

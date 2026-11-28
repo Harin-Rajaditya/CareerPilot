@@ -224,8 +224,18 @@ export default function DashboardPage(): React.JSX.Element {
   // Reuse the readiness engine's existing top-three recommendations.
   // Suppress skill/interview recommendations that point to unassessed default levels.
   const priorityActions = useMemo<DashboardAction[]>(() => {
-    const recommendations = readiness?.recommendations || [];
-    const visibleRecommendations = recommendations.filter((recommendation) => {
+    const isRoadmapComplete = Boolean(
+      derivedRoadmap &&
+      derivedRoadmap.totalNodes > 0 &&
+      derivedRoadmap.completedNodesCount >= derivedRoadmap.totalNodes
+    );
+
+    const recommendations = (readiness?.recommendations || []).filter((recommendation) => {
+      // If roadmap is 100% complete, suppress any milestone recommendation directing to roadmap
+      if (isRoadmapComplete && (recommendation.type === "roadmap" || recommendation.actionHref === "/roadmap")) {
+        return false;
+      }
+
       if (recommendation.type !== "skill" && recommendation.type !== "interview") {
         return true;
       }
@@ -238,8 +248,8 @@ export default function DashboardPage(): React.JSX.Element {
       );
     });
 
-    if (visibleRecommendations.length > 0) {
-      return visibleRecommendations.slice(0, 3).map((recommendation) => ({
+    if (recommendations.length > 0) {
+      return recommendations.slice(0, 3).map((recommendation) => ({
         id: recommendation.id,
         title: recommendation.title,
         reason: recommendation.reason,
@@ -247,6 +257,71 @@ export default function DashboardPage(): React.JSX.Element {
         actionLabel: recommendation.actionLabel,
         href: getRecommendationHref(recommendation),
       }));
+    }
+
+    // When roadmap is 100% complete, choose next meaningful action based on remaining preparation state
+    if (isRoadmapComplete) {
+      // 1. Incomplete preparation tasks -> direct to Tasks
+      const pendingTasks = (state?.tasks || []).filter((t) => t.status !== "completed");
+      if (pendingTasks.length > 0) {
+        const topTask = pendingTasks.find((t) => t.priority === "high") || pendingTasks[0];
+        return [{
+          id: `dashboard-task-${topTask.id}`,
+          title: `Focus on Task: ${topTask.title}`,
+          reason: "Your roadmap is complete (42 / 42). Continue building execution momentum by finishing active tasks.",
+          priorityLabel: "high",
+          actionLabel: "Go to Tasks",
+          href: `/tasks?taskId=${encodeURIComponent(topTask.id)}`,
+        }];
+      }
+
+      // 2. Skills needing assessment or improvement -> direct to Skills
+      const unassessedSkills = derivedSkills.filter((s) => !s.isSelfAssessed);
+      if (unassessedSkills.length > 0) {
+        return [{
+          id: `dashboard-assess-${unassessedSkills[0].id}`,
+          title: `Assess Skill: ${unassessedSkills[0].name}`,
+          reason: `Roadmap completed! Calibrate your placement baseline by assessing ${unassessedSkills[0].name}.`,
+          priorityLabel: "medium",
+          actionLabel: "Assess Skill",
+          href: `/skills?skill=${encodeURIComponent(unassessedSkills[0].id)}`,
+        }];
+      }
+
+      const skillsWithGaps = derivedSkills.filter((s) => s.gap > 0);
+      if (skillsWithGaps.length > 0) {
+        return [{
+          id: `dashboard-gap-${skillsWithGaps[0].id}`,
+          title: `Strengthen: ${skillsWithGaps[0].name}`,
+          reason: `${skillsWithGaps[0].name} has a gap of ${skillsWithGaps[0].gap} level${skillsWithGaps[0].gap === 1 ? "" : "s"}. Work to reach role benchmark.`,
+          priorityLabel: "medium",
+          actionLabel: "Review Skill",
+          href: `/skills?skill=${encodeURIComponent(skillsWithGaps[0].id)}`,
+        }];
+      }
+
+      // 3. Missing or insufficient evidence -> direct to Evidence
+      const evidenceList = state?.evidence || [];
+      if (evidenceList.length < 3) {
+        return [{
+          id: "dashboard-evidence-action",
+          title: "Attach Technical Evidence",
+          reason: "Reinforce your completed roadmap by linking repositories, projects, or certifications to your skills.",
+          priorityLabel: "medium",
+          actionLabel: "Add Evidence",
+          href: "/evidence",
+        }];
+      }
+
+      // 4. All complete -> maintenance/review recommendation
+      return [{
+        id: "dashboard-readiness-review",
+        title: "Review Placement Readiness Report",
+        reason: "All roadmap milestones, key tasks, and competencies are in great standing. Review your comprehensive placement readiness report.",
+        priorityLabel: "low",
+        actionLabel: "View Report",
+        href: "/report",
+      }];
     }
 
     // Thin presentation fallback: surface the same next available roadmap node.
@@ -267,7 +342,7 @@ export default function DashboardPage(): React.JSX.Element {
     }
 
     return [];
-  }, [readiness?.recommendations, derivedSkills, nextMilestone, derivedRoadmap]);
+  }, [readiness?.recommendations, derivedSkills, nextMilestone, derivedRoadmap, state?.tasks, state?.evidence]);
 
   const activeTasks = useMemo(() => {
     const tasks = (state?.tasks || []).filter((task) => task.status !== "completed");
@@ -424,8 +499,8 @@ export default function DashboardPage(): React.JSX.Element {
         />
       </section>
 
-      <div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1.2fr)_minmax(300px,0.9fr)]">
-        <div className="min-w-0 space-y-5">
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1.2fr)_minmax(300px,0.9fr)] items-stretch">
+        <div className="min-w-0 flex flex-col gap-5">
           <PriorityActionsSection
             actions={priorityActions}
             setupRequired={!hasCareerGoal}
@@ -434,10 +509,11 @@ export default function DashboardPage(): React.JSX.Element {
             tasks={activeTasks}
             totalActiveTasks={(state.tasks || []).filter((task) => task.status !== "completed").length}
             onToggle={handleTaskToggle}
+            className="flex-1 flex flex-col justify-between"
           />
         </div>
 
-        <div className="min-w-0 space-y-5">
+        <div className="min-w-0 flex flex-col gap-5">
           <RoadmapFocusSection
             hasCareerGoal={hasCareerGoal}
             roadmap={derivedRoadmap}
@@ -448,6 +524,7 @@ export default function DashboardPage(): React.JSX.Element {
             hasCareerGoal={hasCareerGoal}
             assessedCount={assessedSkillCount}
             skills={topSkillGaps}
+            className="flex-1 flex flex-col justify-between"
           />
         </div>
       </div>

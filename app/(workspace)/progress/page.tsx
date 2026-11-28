@@ -2,8 +2,8 @@
 
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
-import { Trophy, ArrowRight } from "lucide-react";
-import { loadCareerPilotState, getStoredProgressSnapshots, saveDailyProgressSnapshot } from "@/lib/storage";
+import { Award, ArrowRight } from "lucide-react";
+import { syncStoredAchievements, getStoredProgressSnapshots, saveDailyProgressSnapshot } from "@/lib/storage";
 import {
   calculatePreparationProgress,
   calculateProgressTrend,
@@ -31,6 +31,15 @@ import { FocusAreas } from "@/components/progress/FocusAreas";
 import { ActivityHistory } from "@/components/progress/ActivityHistory";
 import { ProgressEmptyState } from "@/components/progress/ProgressEmptyState";
 
+function resolveTargetRole(currentState: CareerPilotState): string | undefined {
+  return (
+    currentState.careerGoal?.roleName ||
+    currentState.profile?.targetRole ||
+    currentState.onboardingProfile?.careerGoal?.targetRole ||
+    undefined
+  );
+}
+
 export default function ProgressPage(): React.JSX.Element {
   const [isLoaded, setIsLoaded] = useState(false);
   const [state, setState] = useState<CareerPilotState | null>(null);
@@ -46,41 +55,49 @@ export default function ProgressPage(): React.JSX.Element {
   const [focusAreas, setFocusAreas] = useState<FocusArea[]>([]);
 
   useEffect(() => {
-    const currentState = loadCareerPilotState();
+    // Synchronize permanent achievement records before rendering their stored count.
+    // This uses the same canonical storage helper as the Achievement Hall.
+    const { state: currentState } = syncStoredAchievements();
     setState(currentState);
 
-    if (currentState.profile && currentState.profile.targetRole) {
-      // Deterministic pure progress calculation
-      const currentEval = calculatePreparationProgress(currentState);
-      setEvaluation(currentEval);
+    if (resolveTargetRole(currentState)) {
+      const currentEvaluation = calculatePreparationProgress(currentState);
+      setEvaluation(currentEvaluation);
 
-      // Only save snapshot if coverage >= 60%
-      if (currentEval.dataCoverage >= 60) {
-        saveDailyProgressSnapshot(currentEval);
+      // Save at most one progress snapshot per local day when the canonical score is available.
+      if (currentEvaluation.dataCoverage >= 60) {
+        saveDailyProgressSnapshot(currentEvaluation);
       }
 
-      const storedSnaps = getStoredProgressSnapshots();
-      setSnapshots(storedSnaps);
+      const storedSnapshots = getStoredProgressSnapshots();
+      setSnapshots(storedSnapshots);
 
-      const catProgress = calculateCategoryProgress(currentState);
-      setCategoryData(catProgress);
+      // Category analytics currently resolve a role from careerGoal/profile.
+      // Avoid their default template when the only role source is onboarding.
+      const hasCategoryRoleSource = Boolean(
+        currentState.careerGoal?.roleName || currentState.profile?.targetRole
+      );
+      const categoryProgress = hasCategoryRoleSource
+        ? calculateCategoryProgress(currentState)
+        : null;
+      setCategoryData(categoryProgress);
 
       const consistencyStats = calculateConsistencyAnalytics(currentState.activityHistory || []);
       setConsistency(consistencyStats);
 
-      const trend = calculateProgressTrend(storedSnaps, currentEval.score);
-      const generatedInsights = generateProgressInsights({
-        evaluation: currentEval,
+      const trend = calculateProgressTrend(storedSnapshots, currentEvaluation.score);
+      setInsights(generateProgressInsights({
+        evaluation: currentEvaluation,
         trend,
         consistency: consistencyStats,
-      });
-      setInsights(generatedInsights);
+      }));
 
-      const generatedFocusAreas = generateFocusAreas({
-        categoryProgress: catProgress,
-        evaluation: currentEval,
-      });
-      setFocusAreas(generatedFocusAreas);
+      setFocusAreas(categoryProgress
+        ? generateFocusAreas({
+            categoryProgress,
+            evaluation: currentEvaluation,
+          })
+        : []);
     } else {
       setSnapshots(getStoredProgressSnapshots());
     }
@@ -88,92 +105,85 @@ export default function ProgressPage(): React.JSX.Element {
     setIsLoaded(true);
   }, []);
 
+  const targetRole = state ? resolveTargetRole(state) : undefined;
+
   if (!isLoaded) {
     return (
-      <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-center min-h-[400px]">
-          <div className="flex flex-col items-center gap-3">
-            <div className="h-8 w-8 animate-spin rounded-full border-2 border-accent border-t-transparent" />
-            <p className="text-xs font-semibold text-text-muted">
-              Loading progress intelligence workspace...
-            </p>
-          </div>
-        </div>
+      <div className="w-full space-y-6 px-4 py-7 sm:px-6" aria-label="Loading progress workspace">
+        <div className="h-24 animate-pulse rounded-md bg-surface-subtle" />
+        <div className="h-56 animate-pulse rounded-md bg-surface-subtle" />
+        <div className="h-36 animate-pulse rounded-md bg-surface-subtle" />
       </div>
     );
   }
 
-  // 1. Missing profile / career goal
-  if (!state?.profile || !state.profile.targetRole) {
+  if (!targetRole) {
     return (
-      <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
+      <div className="w-full px-4 py-7 sm:px-6" data-testid="progress-page">
         <ProgressEmptyState reason="no-profile" />
       </div>
     );
   }
 
-  // 2. Insufficient data coverage (< 60%) or zero activity
   if (!evaluation || evaluation.dataCoverage < 60) {
     return (
-      <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8 space-y-8">
+      <div className="w-full space-y-6 px-4 py-7 sm:px-6" data-testid="progress-page">
         <ProgressHeader
-          targetRole={state.profile.targetRole}
+          targetRole={targetRole}
           isProvisional={evaluation?.isProvisional ?? true}
           dataCoverage={evaluation?.dataCoverage ?? 0}
+          calculatedAt={evaluation?.calculatedAt}
+          hasNumericScore={evaluation?.hasNumericScore ?? false}
         />
-        <ProgressEmptyState reason="insufficient-data" />
+        <ProgressEmptyState
+          reason="insufficient-data"
+          coverage={evaluation?.dataCoverage ?? 0}
+        />
       </div>
     );
   }
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8 space-y-8">
-      {/* 1. Header */}
+    <div className="w-full space-y-7 px-4 py-7 sm:px-6" data-testid="progress-page">
       <ProgressHeader
-        targetRole={state.profile.targetRole}
+        targetRole={targetRole}
         isProvisional={evaluation.isProvisional}
         dataCoverage={evaluation.dataCoverage}
         calculatedAt={evaluation.calculatedAt}
+        hasNumericScore={evaluation.hasNumericScore}
       />
 
-      {/* 2. Preparation Progress Overview (Hero + 50/30/20 Breakdown + Explainability) */}
       <ProgressOverview evaluation={evaluation} />
 
-      {/* 2.5 Career Achievements Discovery */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 rounded-2xl border border-border bg-surface p-5 shadow-xs">
-        <div className="flex items-center gap-3.5">
-          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-accent-muted text-accent">
-            <Trophy className="h-6 w-6" />
-          </div>
-          <div>
-            <div className="flex items-center gap-2">
-              <h3 className="text-sm font-bold text-text-darkest">
-                Career Activity & Achievements
-              </h3>
-              <span className="rounded-full bg-accent-muted px-2.5 py-0.5 text-[10px] font-bold text-accent">
-                {state?.achievements?.length || 0} / 23 Earned
+      <section className="flex flex-col gap-4 border-y border-border-hairline bg-surface px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-5">
+        <div className="flex min-w-0 items-start gap-3">
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-accent-sage-subtle text-accent-sage">
+            <Award className="h-4 w-4" aria-hidden="true" />
+          </span>
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+              <h2 className="text-sm font-semibold text-ink-primary">Career achievements</h2>
+              <span className="text-xs tabular-nums text-ink-muted">
+                {state?.achievements?.length || 0} / 23 earned
               </span>
             </div>
-            <p className="mt-0.5 text-xs text-text-secondary">
-              Track earned milestone badges for roadmap progress, task completion, skill assessments, and streak consistency.
+            <p className="mt-1 text-xs leading-relaxed text-ink-secondary">
+              Permanent milestone recognition across preparation, consistency, readiness and progress.
             </p>
           </div>
         </div>
-
         <Link
           href="/achievements"
           data-testid="view-achievements-cta"
-          className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-xl border border-border bg-surface px-4 py-2.5 text-xs font-semibold text-text-darkest shadow-xs hover:border-accent hover:text-accent transition-colors"
+          className="inline-flex min-h-10 shrink-0 items-center gap-1.5 self-start text-xs font-semibold text-ink-primary underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink-primary sm:self-auto"
         >
-          <span>View Achievement Hall</span>
-          <ArrowRight className="h-3.5 w-3.5" />
+          View achievement hall
+          <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
         </Link>
-      </div>
+      </section>
 
-      {/* 3. Progress Trend (7d, 30d, 90d, All Time) */}
       <ProgressTrend snapshots={snapshots} currentScore={evaluation.score} />
 
-      {/* 4. Curriculum Domain Progress (Category breakdown) */}
       {categoryData && (
         <CategoryProgress
           categories={categoryData.categories}
@@ -182,17 +192,11 @@ export default function ProgressPage(): React.JSX.Element {
         />
       )}
 
-      {/* 5. Consistency Analytics (Streak + 28d cadence) */}
       {consistency && <ConsistencyHeatmap consistency={consistency} />}
 
-      {/* 6. Focus Areas (Analytical lagging areas) */}
       <FocusAreas focusAreas={focusAreas} />
-
-      {/* 7. Deterministic Insights */}
       <ProgressInsights insights={insights} />
-
-      {/* 8. Activity History Log */}
-      <ActivityHistory activityHistory={state.activityHistory || []} />
+      <ActivityHistory activityHistory={state?.activityHistory || []} />
     </div>
   );
 }

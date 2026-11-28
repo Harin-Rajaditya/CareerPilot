@@ -18,7 +18,7 @@ export function TaskStats({ stats }: TaskStatsProps): React.JSX.Element {
   ];
 
   return (
-    <section className="border-b border-border-hairline pb-5" aria-label="Task execution summary" data-testid="task-statistics">
+    <section className="rounded-lg border border-border-hairline bg-surface p-4 sm:p-5" aria-label="Task execution summary" data-testid="task-statistics">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <p className="font-micro text-ink-muted">EXECUTION SUMMARY</p>
@@ -40,7 +40,7 @@ export function TaskStats({ stats }: TaskStatsProps): React.JSX.Element {
       </div>
 
       <div
-        className="mt-3 h-1.5 overflow-hidden rounded-full bg-surface-subtle"
+        className="mt-3.5 h-1.5 overflow-hidden rounded-full bg-surface-subtle"
         role="progressbar"
         aria-label="Task completion"
         aria-valuemin={0}
@@ -50,7 +50,7 @@ export function TaskStats({ stats }: TaskStatsProps): React.JSX.Element {
         <div className="h-full rounded-full bg-accent-sage transition-[width]" style={{ width: percentage + "%" }} />
       </div>
 
-      <div className="mt-4 grid grid-cols-2 divide-x divide-y divide-border-hairline border-y border-border-hairline sm:grid-cols-5 sm:divide-y-0">
+      <div className="mt-4 grid grid-cols-2 gap-2.5 sm:grid-cols-5 sm:gap-0 sm:divide-x sm:divide-border-hairline sm:border-y sm:border-border-hairline">
         {metrics.map((metric, index) => {
           const icon = index === 1
             ? <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
@@ -63,7 +63,13 @@ export function TaskStats({ stats }: TaskStatsProps): React.JSX.Element {
                   : null;
 
           return (
-            <div key={metric.label} className={"min-w-0 py-3 " + (index % 2 === 0 ? "pl-0 pr-3" : "px-3") + (index >= 2 ? " sm:px-3" : "")}>
+            <div
+              key={metric.label}
+              className={
+                "min-w-0 rounded-md bg-surface-subtle/50 p-2.5 sm:rounded-none sm:bg-transparent sm:py-3 sm:px-3 " +
+                (index === 4 ? "col-span-2 sm:col-span-1" : "")
+              }
+            >
               <p className="text-[10px] font-semibold uppercase tracking-[0.08em] text-ink-muted">{metric.label}</p>
               <p className={"mt-1 flex items-center gap-1.5 font-display text-xl font-semibold tabular-nums " + metric.tone}>
                 {icon}{metric.value}
@@ -74,7 +80,7 @@ export function TaskStats({ stats }: TaskStatsProps): React.JSX.Element {
       </div>
 
       {stats.todayTotal > 0 && (
-        <p className="mt-3 text-xs text-ink-secondary">
+        <p className="mt-3.5 border-t border-border-hairline/60 pt-3 text-xs text-ink-secondary">
           Today: <strong className="font-semibold tabular-nums text-ink-primary">{stats.todayCompleted} of {stats.todayTotal}</strong> due tasks completed ({stats.todayPercentage}%).
         </p>
       )}

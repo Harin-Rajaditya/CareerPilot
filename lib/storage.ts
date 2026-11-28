@@ -4,6 +4,8 @@ import {
   StudentProfile,
   CareerGoal,
   StudentRoadmapState,
+  RoadmapTemplate,
+  RoadmapNodeTemplate,
   ActivityRecord,
   PreparationTask,
   TaskStatus,
@@ -14,7 +16,14 @@ import {
   ProgressSnapshot,
   PreparationProgressEvaluation,
   AchievementRecord,
+  EvidenceRecord,
 } from "@/types";
+import { generateEvidenceId } from "@/lib/evidence";
+import { getRoadmapTemplate } from "@/lib/roadmap";
+import {
+  getFallbackTemplate,
+  SOFTWARE_ENGINEER_ROADMAP_TEMPLATE,
+} from "@/data/roadmap-templates";
 import { syncDailyReadinessSnapshot } from "@/lib/readiness";
 import { syncDailyProgressSnapshot } from "@/lib/progress";
 import {
@@ -42,6 +51,7 @@ export function getDefaultState(): CareerPilotState {
       emailReminders: false,
       weeklyDigest: true,
     },
+    evidence: [],
     updatedAt: new Date().toISOString(),
   };
 }
@@ -65,6 +75,21 @@ export function loadState(): CareerPilotState {
     if (!parsed || typeof parsed !== "object" || parsed.version !== 1) {
       console.warn("[storage/load] State schema invalid or outdated version. Resetting to default state.");
       return getDefaultState();
+    }
+
+    if (!Array.isArray(parsed.evidence)) {
+      parsed.evidence = [];
+    } else {
+      parsed.evidence = parsed.evidence.filter(
+        (item: unknown): item is EvidenceRecord =>
+          Boolean(
+            item &&
+            typeof item === "object" &&
+            typeof (item as Record<string, unknown>).id === "string" &&
+            typeof (item as Record<string, unknown>).title === "string" &&
+            Array.isArray((item as Record<string, unknown>).skillIds)
+          )
+      );
     }
 
     return parsed as CareerPilotState;
@@ -185,23 +210,103 @@ export function addActivityRecord(
   return updatedState;
 }
 
+export function resolveRoadmapTemplateForState(
+  currentState: CareerPilotState,
+  explicitTemplateId?: string
+): RoadmapTemplate {
+  const roleId = currentState.careerGoal?.roleId;
+  const targetRole =
+    currentState.careerGoal?.roleName ||
+    currentState.profile?.targetRole ||
+    currentState.onboardingProfile?.careerGoal?.targetRole;
+
+  // 1. Explicit template ID takes top precedence if explicitly supplied by caller
+  if (explicitTemplateId) {
+    if (explicitTemplateId === "general-placement-foundation") {
+      return getFallbackTemplate(targetRole || "General");
+    }
+    if (explicitTemplateId === "software-engineer") {
+      return SOFTWARE_ENGINEER_ROADMAP_TEMPLATE;
+    }
+  }
+
+  // 2. Authoritative career-goal-based template resolution
+  if (roleId || targetRole) {
+    return getRoadmapTemplate(roleId, targetRole);
+  }
+
+  // 3. Persisted roadmap template ID fallback
+  if (currentState.roadmap?.templateId === "general-placement-foundation") {
+    return getFallbackTemplate("General");
+  }
+
+  // 4. Default template
+  return getRoadmapTemplate();
+}
+
 export function startRoadmapNode(
   nodeId: string,
-  nodeTitle: string,
-  templateId: string = "software-engineer"
+  nodeTitle?: string,
+  templateId?: string
 ): CareerPilotState {
   const currentState = loadState();
   const currentRoadmap = currentState.roadmap || {
-    templateId,
+    templateId: templateId || "software-engineer",
     completedNodeIds: [],
     inProgressNodeIds: [],
     startedAt: {},
     completedAt: {},
   };
 
+  // 1. Authoritative template resolution
+  const activeTemplate = resolveRoadmapTemplateForState(
+    currentState,
+    templateId || currentRoadmap.templateId
+  );
+
+  // 2. Validate node existence in template
+  let targetNode: RoadmapNodeTemplate | undefined;
+  for (const stage of activeTemplate.stages) {
+    for (const node of stage.nodes) {
+      if (node.id === nodeId) {
+        targetNode = node;
+        break;
+      }
+    }
+    if (targetNode) break;
+  }
+
+  if (!targetNode) {
+    console.warn(
+      `[storage/startRoadmapNode] Node "${nodeId}" not found in template "${activeTemplate.id}". Operation rejected.`
+    );
+    return currentState;
+  }
+
+  // 3. Prerequisite validation
+  const completedSet = new Set(currentRoadmap.completedNodeIds || []);
+  const unmetPrerequisites = targetNode.prerequisites.filter(
+    (prereqId) => !completedSet.has(prereqId)
+  );
+
+  if (unmetPrerequisites.length > 0) {
+    console.warn(
+      `[storage/startRoadmapNode] Node "${nodeId}" is locked. Unmet prerequisites: ${unmetPrerequisites.join(
+        ", "
+      )}. Operation rejected.`
+    );
+    return currentState;
+  }
+
+  // 4. Idempotency & existing state check
   const inProgressSet = new Set(currentRoadmap.inProgressNodeIds || []);
+  if (inProgressSet.has(nodeId) || completedSet.has(nodeId)) {
+    return currentState;
+  }
+
   inProgressSet.add(nodeId);
 
+  const authoritativeTitle = targetNode.title || nodeTitle || "Milestone";
   const now = new Date().toISOString();
   const updatedStartedAt = {
     ...(currentRoadmap.startedAt || {}),
@@ -210,7 +315,7 @@ export function startRoadmapNode(
 
   const updatedRoadmap: StudentRoadmapState = {
     ...currentRoadmap,
-    templateId,
+    templateId: activeTemplate.id,
     inProgressNodeIds: Array.from(inProgressSet),
     startedAt: updatedStartedAt,
   };
@@ -218,10 +323,10 @@ export function startRoadmapNode(
   const record: ActivityRecord = {
     id: `act-${Date.now()}-${Math.random().toString(36).substring(2, 7)}`,
     type: "roadmap_node_started",
-    title: `Started Milestone: ${nodeTitle}`,
-    description: `Began working on the "${nodeTitle}" preparation node.`,
+    title: `Started Milestone: ${authoritativeTitle}`,
+    description: `Began working on the "${authoritativeTitle}" preparation node.`,
     nodeId,
-    nodeTitle,
+    nodeTitle: authoritativeTitle,
     timestamp: now,
     createdAt: now,
   };
@@ -239,33 +344,78 @@ export function startRoadmapNode(
 
 export function completeRoadmapNode(
   nodeId: string,
-  nodeTitle: string,
-  templateId: string = "software-engineer"
+  nodeTitle?: string,
+  templateId?: string
 ): CareerPilotState {
   const currentState = loadState();
   const currentRoadmap = currentState.roadmap || {
-    templateId,
+    templateId: templateId || "software-engineer",
     completedNodeIds: [],
     inProgressNodeIds: [],
     startedAt: {},
     completedAt: {},
   };
 
+  // 1. Authoritative template resolution
+  const activeTemplate = resolveRoadmapTemplateForState(
+    currentState,
+    templateId || currentRoadmap.templateId
+  );
+
+  // 2. Validate node existence in template
+  let targetNode: RoadmapNodeTemplate | undefined;
+  for (const stage of activeTemplate.stages) {
+    for (const node of stage.nodes) {
+      if (node.id === nodeId) {
+        targetNode = node;
+        break;
+      }
+    }
+    if (targetNode) break;
+  }
+
+  if (!targetNode) {
+    console.warn(
+      `[storage/completeRoadmapNode] Node "${nodeId}" not found in template "${activeTemplate.id}". Operation rejected.`
+    );
+    return currentState;
+  }
+
+  // 3. Prerequisite validation
   const completedSet = new Set(currentRoadmap.completedNodeIds || []);
+  const unmetPrerequisites = targetNode.prerequisites.filter(
+    (prereqId) => !completedSet.has(prereqId)
+  );
+
+  if (unmetPrerequisites.length > 0) {
+    console.warn(
+      `[storage/completeRoadmapNode] Node "${nodeId}" is locked. Unmet prerequisites: ${unmetPrerequisites.join(
+        ", "
+      )}. Operation rejected.`
+    );
+    return currentState;
+  }
+
+  // 4. Idempotency check: if already completed, do nothing
+  if (completedSet.has(nodeId)) {
+    return currentState;
+  }
+
   completedSet.add(nodeId);
 
   const inProgressSet = new Set(currentRoadmap.inProgressNodeIds || []);
   inProgressSet.delete(nodeId);
 
+  const authoritativeTitle = targetNode.title || nodeTitle || "Milestone";
   const now = new Date().toISOString();
   const updatedCompletedAt = {
     ...(currentRoadmap.completedAt || {}),
-    [nodeId]: now,
+    [nodeId]: currentRoadmap.completedAt?.[nodeId] || now,
   };
 
   const updatedRoadmap: StudentRoadmapState = {
     ...currentRoadmap,
-    templateId,
+    templateId: activeTemplate.id,
     completedNodeIds: Array.from(completedSet),
     inProgressNodeIds: Array.from(inProgressSet),
     completedAt: updatedCompletedAt,
@@ -274,10 +424,10 @@ export function completeRoadmapNode(
   const record: ActivityRecord = {
     id: `act-${Date.now()}-${Math.random().toString(36).substring(2, 7)}`,
     type: "roadmap_node_completed",
-    title: `Completed Milestone: ${nodeTitle}`,
-    description: `Successfully mastered and verified completion of "${nodeTitle}".`,
+    title: `Completed Milestone: ${authoritativeTitle}`,
+    description: `Successfully mastered and verified completion of "${authoritativeTitle}".`,
     nodeId,
-    nodeTitle,
+    nodeTitle: authoritativeTitle,
     timestamp: now,
     createdAt: now,
   };
@@ -301,6 +451,10 @@ export function reopenRoadmapNode(
   if (!currentState.roadmap) return currentState;
 
   const completedSet = new Set(currentState.roadmap.completedNodeIds || []);
+  if (!completedSet.has(nodeId)) {
+    return currentState;
+  }
+
   completedSet.delete(nodeId);
 
   const inProgressSet = new Set(currentState.roadmap.inProgressNodeIds || []);
@@ -369,6 +523,37 @@ export function clearState(): void {
   } catch (error) {
     console.error("[storage/clear] Failed to remove state from LocalStorage:", error);
   }
+}
+
+/**
+ * Atomically resets CareerPilot state to canonical fresh defaults.
+ * Replaces ONLY the application's own LocalStorage key (careerpilot:v1:state) without
+ * calling localStorage.clear() or touching unrelated browser storage.
+ *
+ * Explicitly throws an Error if LocalStorage is unavailable or if writing fails,
+ * ensuring no false success signals and that subscribers are not notified on failure.
+ */
+export function resetToFreshProfile(): CareerPilotState {
+  if (!isStorageAvailable()) {
+    throw new Error("LocalStorage is unavailable or disabled in this environment.");
+  }
+
+  const freshState = getDefaultState();
+
+  try {
+    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(freshState));
+  } catch (error) {
+    console.error(
+      "[storage/resetToFreshProfile] Failed to reset to fresh profile in LocalStorage:",
+      error
+    );
+    throw new Error(
+      "Failed to persist fresh profile in LocalStorage: " +
+        (error instanceof Error ? error.message : String(error))
+    );
+  }
+
+  return freshState;
 }
 
 // ---------------------------------------------------------------------------
@@ -793,6 +978,90 @@ export function syncStoredAchievements(now: Date = new Date()): {
   }
 
   return { state: updatedState, newlyEarned };
+}
+
+// ===========================================================================
+// STAGE 9 — EVIDENCE MANAGEMENT STORAGE
+// ===========================================================================
+
+export function getStoredEvidence(): EvidenceRecord[] {
+  const currentState = loadState();
+  return Array.isArray(currentState.evidence) ? currentState.evidence : [];
+}
+
+export function saveEvidenceRecord(
+  input: Omit<EvidenceRecord, "id" | "createdAt" | "updatedAt"> & { id?: string }
+): { state: CareerPilotState; record: EvidenceRecord } {
+  const currentState = loadState();
+  const existingList = Array.isArray(currentState.evidence) ? [...currentState.evidence] : [];
+  const now = new Date().toISOString();
+
+  let finalRecord: EvidenceRecord;
+
+  if (input.id) {
+    // Update existing record
+    const index = existingList.findIndex((item) => item.id === input.id);
+    if (index >= 0) {
+      finalRecord = {
+        ...existingList[index],
+        ...input,
+        id: input.id,
+        updatedAt: now,
+      };
+      existingList[index] = finalRecord;
+    } else {
+      finalRecord = {
+        ...input,
+        id: input.id,
+        createdAt: now,
+        updatedAt: now,
+      };
+      existingList.unshift(finalRecord);
+    }
+  } else {
+    // Create new record
+    finalRecord = {
+      ...input,
+      id: generateEvidenceId(),
+      createdAt: now,
+      updatedAt: now,
+    };
+    existingList.unshift(finalRecord);
+  }
+
+  const updatedState: CareerPilotState = {
+    ...currentState,
+    evidence: existingList,
+    updatedAt: now,
+  };
+
+  saveState(updatedState);
+  return { state: updatedState, record: finalRecord };
+}
+
+export function deleteEvidenceRecord(evidenceId: string): {
+  state: CareerPilotState;
+  deletedId: string;
+} {
+  const currentState = loadState();
+  const existingList = Array.isArray(currentState.evidence) ? currentState.evidence : [];
+  const updatedList = existingList.filter((item) => item.id !== evidenceId);
+  const now = new Date().toISOString();
+
+  const updatedState: CareerPilotState = {
+    ...currentState,
+    evidence: updatedList,
+    updatedAt: now,
+  };
+
+  saveState(updatedState);
+  return { state: updatedState, deletedId: evidenceId };
+}
+
+export function getEvidenceForSkill(skillId: string, state?: CareerPilotState): EvidenceRecord[] {
+  const targetState = state || loadState();
+  const list = Array.isArray(targetState.evidence) ? targetState.evidence : [];
+  return list.filter((item) => Boolean(item && Array.isArray(item.skillIds) && item.skillIds.includes(skillId)));
 }
 
 export { exportCareerPilotStateJson, downloadCareerPilotStateJson };

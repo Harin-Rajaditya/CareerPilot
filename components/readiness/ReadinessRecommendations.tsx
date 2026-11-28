@@ -1,13 +1,11 @@
 import React from "react";
 import {
-  Compass,
   ArrowRight,
   Code2,
   Map,
   CheckSquare,
   Users2,
   Flame,
-  Sparkles,
 } from "lucide-react";
 import Link from "next/link";
 import { ReadinessRecommendation } from "@/types";
@@ -16,119 +14,70 @@ interface ReadinessRecommendationsProps {
   recommendations: ReadinessRecommendation[];
 }
 
-const TYPE_CONFIG: Record<
-  ReadinessRecommendation["type"],
-  {
-    icon: React.ElementType;
-    badgeBg: string;
-    label: string;
-  }
-> = {
-  skill: {
-    icon: Code2,
-    badgeBg: "bg-error-lightest text-error border-error/20",
-    label: "Skill Priority",
-  },
-  roadmap: {
-    icon: Map,
-    badgeBg: "bg-accent-muted text-accent border-accent/20",
-    label: "Roadmap Step",
-  },
-  task: {
-    icon: CheckSquare,
-    badgeBg: "bg-warning-lightest text-warning-foreground border-warning/20",
-    label: "Execution Task",
-  },
-  interview: {
-    icon: Users2,
-    badgeBg: "bg-info-lightest text-info border-info/20",
-    label: "Interview Prep",
-  },
-  consistency: {
-    icon: Flame,
-    badgeBg: "bg-accent-muted text-accent border-accent/20",
-    label: "Daily Routine",
-  },
+const TYPE_CONFIG: Record<ReadinessRecommendation["type"], {
+  label: string;
+  Icon: React.ElementType;
+  tone: string;
+}> = {
+  skill: { label: "Skill priority", Icon: Code2, tone: "text-accent-terracotta" },
+  roadmap: { label: "Roadmap step", Icon: Map, tone: "text-accent-steel" },
+  task: { label: "Execution task", Icon: CheckSquare, tone: "text-ink-secondary" },
+  interview: { label: "Interview preparation", Icon: Users2, tone: "text-accent-steel" },
+  consistency: { label: "Daily routine", Icon: Flame, tone: "text-ink-secondary" },
 };
 
 export function ReadinessRecommendations({
   recommendations,
 }: ReadinessRecommendationsProps): React.JSX.Element {
   return (
-    <div
-      data-testid="readiness-recommendations"
-      className="rounded-2xl border border-border bg-surface p-6 shadow-xs space-y-5"
-    >
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
-        <div>
-          <div className="flex items-center gap-2">
-            <h2 className="text-lg font-bold text-text-darkest">
-              Actionable Recommendations
-            </h2>
-            <span className="inline-flex items-center gap-1 rounded-full bg-accent-muted px-2.5 py-0.5 text-xs font-semibold text-accent">
-              <Sparkles className="h-3 w-3" />
-              <span>Top {recommendations.length} Prioritized</span>
-            </span>
-          </div>
-          <p className="text-xs text-text-secondary mt-1">
-            Deterministic next actions ordered by preparation impact (Critical gaps → High-value roadmap milestones → Execution velocity)
-          </p>
-        </div>
+    <section data-testid="readiness-recommendations" className="space-y-4">
+      <div>
+        <p className="font-micro text-ink-muted">NEXT ACTIONS</p>
+        <h2 className="mt-1 font-display text-xl font-semibold text-ink-primary">Prioritized recommendations</h2>
+        <p className="mt-1 text-xs leading-relaxed text-ink-secondary">
+          Deterministic actions ordered by preparation impact. Up to three validated recommendations are shown.
+        </p>
       </div>
 
       {recommendations.length === 0 ? (
-        <div className="rounded-xl border border-dashed border-border p-8 text-center text-xs text-text-muted">
-          All key preparation benchmarks are currently satisfied. Continue active preparation across your roadmap!
+        <div className="border-y border-border-hairline bg-surface px-4 py-8 text-center">
+          <p className="text-sm font-semibold text-ink-primary">No priority actions identified</p>
+          <p className="mt-1 text-xs text-ink-secondary">Continue preparing across your roadmap and keep assessments current.</p>
         </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          {recommendations.map((rec, index) => {
-            const config = TYPE_CONFIG[rec.type] || TYPE_CONFIG.skill;
-            const Icon = config.icon;
+        <div className="divide-y divide-border-hairline border-y border-border-hairline bg-surface">
+          {recommendations.map((recommendation, index) => {
+            const config = TYPE_CONFIG[recommendation.type] || TYPE_CONFIG.skill;
+            const Icon = config.Icon;
 
             return (
-              <div
-                key={rec.id}
-                data-testid={`recommendation-card-${index}`}
-                className="flex flex-col justify-between rounded-xl border border-border bg-surface-secondary/40 p-4 transition-all hover:bg-surface-secondary/70 hover:border-border-dark"
-              >
-                <div>
-                  <div className="flex items-center justify-between gap-2 mb-2.5">
-                    <span
-                      className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-bold ${config.badgeBg}`}
-                    >
-                      <Icon className="h-3 w-3" />
-                      <span>{config.label}</span>
+              <article key={recommendation.id} data-testid={"recommendation-card-" + index} className="grid gap-3 px-3 py-4 sm:grid-cols-[44px_minmax(0,1fr)_auto] sm:items-center sm:gap-4 sm:px-4">
+                <span className="font-display text-2xl font-semibold tabular-nums text-ink-muted">
+                  {String(index + 1).padStart(2, "0")}
+                </span>
+                <div className="min-w-0">
+                  <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                    <span className={"inline-flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-[0.08em] " + config.tone}>
+                      <Icon className="h-3.5 w-3.5" aria-hidden="true" />
+                      {config.label}
                     </span>
-
-                    <span className="text-[10px] font-bold text-text-muted uppercase tracking-wider">
-                      Priority {rec.priority}
-                    </span>
+                    <span className="text-[10px] text-ink-muted">Priority {recommendation.priority} · {recommendation.priorityLabel}</span>
                   </div>
-
-                  <h3 className="text-sm font-bold text-text-darkest line-clamp-2">
-                    {rec.title}
-                  </h3>
-
-                  <p className="mt-2 text-xs text-text-secondary leading-relaxed line-clamp-4">
-                    {rec.reason}
-                  </p>
+                  <h3 className="mt-1 text-sm font-semibold text-ink-primary">{recommendation.title}</h3>
+                  <p className="mt-1 text-xs leading-relaxed text-ink-secondary">{recommendation.reason}</p>
                 </div>
-
-                <div className="pt-4 mt-3 border-t border-border-light">
-                  <Link
-                    href={rec.actionHref}
-                    className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-accent px-3 py-2 text-xs font-semibold text-white shadow-xs transition-colors hover:bg-accent-hover"
-                  >
-                    <span>{rec.actionLabel}</span>
-                    <ArrowRight className="h-3.5 w-3.5" />
-                  </Link>
-                </div>
-              </div>
+                <Link
+                  href={recommendation.actionHref}
+                  className="inline-flex min-h-10 items-center gap-1.5 justify-self-start text-xs font-semibold text-ink-primary underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink-primary sm:min-h-8 sm:justify-self-end"
+                >
+                  {recommendation.actionLabel}
+                  <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                </Link>
+              </article>
             );
           })}
         </div>
       )}
-    </div>
+    </section>
   );
 }

@@ -1,76 +1,48 @@
-"use client";
-
 import React from "react";
 import { AchievementEvaluationItem } from "@/lib/achievements";
 import { AchievementCategory } from "@/types";
+import { ProgressBar } from "@/components/ui/ProgressBar";
 
 interface AchievementProgressProps {
   items: AchievementEvaluationItem[];
 }
 
-const CATEGORY_META: Record<AchievementCategory, { label: string; color: string }> = {
-  roadmap: { label: "Roadmap Milestones", color: "bg-blue-500" },
-  tasks: { label: "Task Execution", color: "bg-cyan-500" },
-  skills: { label: "Skill Assessments", color: "bg-purple-500" },
-  consistency: { label: "Preparation Consistency", color: "bg-amber-500" },
-  readiness: { label: "Placement Readiness", color: "bg-emerald-500" },
-  progress: { label: "Overall Progress", color: "bg-indigo-500" },
+const CATEGORY_META: Record<AchievementCategory, { label: string }> = {
+  roadmap: { label: "Roadmap milestones" },
+  tasks: { label: "Task execution" },
+  skills: { label: "Skill assessments" },
+  consistency: { label: "Preparation consistency" },
+  readiness: { label: "Placement readiness" },
+  progress: { label: "Overall progress" },
 };
 
-export function AchievementProgress({ items }: AchievementProgressProps): React.JSX.Element {
-  const categories: AchievementCategory[] = [
-    "roadmap",
-    "tasks",
-    "skills",
-    "consistency",
-    "readiness",
-    "progress",
-  ];
+const CATEGORIES: AchievementCategory[] = [
+  "roadmap", "tasks", "skills", "consistency", "readiness", "progress",
+];
 
+export function AchievementProgress({ items }: AchievementProgressProps): React.JSX.Element {
   return (
-    <div
-      data-testid="achievement-progress-breakdown"
-      className="rounded-3xl border border-border bg-surface p-6 shadow-xs space-y-4"
-    >
-      <div className="flex items-center justify-between border-b border-border pb-3">
-        <div>
-          <h3 className="text-sm font-bold text-text-darkest">Domain Attainment Breakdown</h3>
-          <p className="text-xs text-text-secondary mt-0.5">
-            Milestone distribution across preparation domains.
-          </p>
-        </div>
+    <section data-testid="achievement-progress-breakdown" className="space-y-3 border-y border-border-hairline bg-surface py-5">
+      <div className="px-4 sm:px-5">
+        <p className="font-micro text-ink-muted">SIX RECOGNITION DOMAINS</p>
+        <h2 className="mt-1 font-display text-lg font-semibold text-ink-primary">Catalog attainment by domain</h2>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-        {categories.map((cat) => {
-          const catItems = items.filter((i) => i.definition.category === cat);
-          const total = catItems.length;
-          const earned = catItems.filter((i) => i.isEarned).length;
-          const pct = total > 0 ? Math.round((earned / total) * 100) : 0;
-          const meta = CATEGORY_META[cat];
-
+      <div className="divide-y divide-border-hairline border-y border-border-hairline px-4 sm:px-5">
+        {CATEGORIES.map((category) => {
+          const categoryItems = items.filter((item) => item.definition.category === category);
+          const total = categoryItems.length;
+          const earned = categoryItems.filter((item) => item.isEarned).length;
+          const percentage = total > 0 ? Math.round((earned / total) * 100) : 0;
           return (
-            <div
-              key={cat}
-              data-testid={`domain-progress-${cat}`}
-              className="p-3.5 rounded-2xl border border-border-light bg-surface-secondary/50 space-y-2"
-            >
-              <div className="flex items-center justify-between text-xs">
-                <span className="font-semibold text-text-darkest">{meta.label}</span>
-                <span className="font-mono text-text-secondary text-[11px]">
-                  {earned}/{total} ({pct}%)
-                </span>
-              </div>
-              <div className="h-2 w-full overflow-hidden rounded-full bg-border-light">
-                <div
-                  className={`h-full rounded-full ${meta.color} transition-all duration-300`}
-                  style={{ width: `${pct}%` }}
-                />
-              </div>
+            <div key={category} data-testid={"domain-progress-" + category} className="grid gap-2 py-3 sm:grid-cols-[minmax(170px,0.8fr)_minmax(0,1.4fr)_100px] sm:items-center sm:gap-4">
+              <span className="text-xs font-semibold text-ink-primary">{CATEGORY_META[category].label}</span>
+              <ProgressBar value={percentage} size="sm" color={percentage === 100 ? "success" : "accent"}/>
+              <span className="text-xs tabular-nums text-ink-secondary sm:text-right">{earned}/{total} <span className="text-ink-muted">· {percentage}%</span></span>
             </div>
           );
         })}
       </div>
-    </div>
+    </section>
   );
 }

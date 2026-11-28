@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { X } from "lucide-react";
 import { NAV_ITEMS, isRouteActive } from "./nav-config";
+import { BrandLogo } from "@/components/ui/BrandLogo";
 import { cn } from "@/lib/utils";
 
 interface MobileNavSheetProps {
@@ -112,11 +113,8 @@ export function MobileNavSheet({ isOpen, onClose }: MobileNavSheetProps): React.
       <div className="flex h-full flex-col">
         {/* Header */}
         <div className="flex h-14 items-center justify-between border-b border-border-hairline px-5">
-          <div className="flex items-center gap-1.5">
-            <span className="font-display font-bold text-base tracking-tight text-ink-primary">C.</span>
-            <span id="mobile-nav-title" className="font-display font-bold text-sm tracking-tight text-ink-primary">
-              Navigation
-            </span>
+          <div className="flex items-center" id="mobile-nav-title">
+            <BrandLogo size="md" />
           </div>
           <button
             type="button"

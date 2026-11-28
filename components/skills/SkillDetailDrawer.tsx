@@ -7,15 +7,15 @@ import {
   AlertTriangle,
   AlertOctagon,
   Clock,
-  Sparkles,
   Save,
   Check,
   BookOpen,
   ArrowRight,
   CheckSquare,
 } from "lucide-react";
-import { DerivedSkill, SkillLevel, PreparationTask } from "@/types";
+import { DerivedSkill, SkillLevel, PreparationTask, EvidenceRecord } from "@/types";
 import { SkillStatusBadge } from "./SkillStatusBadge";
+import { EVIDENCE_TYPE_CONFIG } from "@/lib/evidence";
 import {
   SKILL_LEVELS,
   SKILL_LEVEL_NAMES,
@@ -24,6 +24,7 @@ import {
   getRelatedRoadmapNodes,
 } from "@/lib/skills";
 import { ProgressBar } from "@/components/ui/ProgressBar";
+import { FolderGit2, Plus, ExternalLink, ShieldCheck } from "lucide-react";
 
 interface SkillDetailDrawerProps {
   skill: DerivedSkill | null;
@@ -31,6 +32,7 @@ interface SkillDetailDrawerProps {
   onClose: () => void;
   onSaveAssessment: (skillId: string, newLevel: SkillLevel, notes?: string) => void;
   tasks?: PreparationTask[];
+  evidence?: EvidenceRecord[];
 }
 
 export function SkillDetailDrawer({
@@ -39,6 +41,7 @@ export function SkillDetailDrawer({
   onClose,
   onSaveAssessment,
   tasks = [],
+  evidence = [],
 }: SkillDetailDrawerProps): React.JSX.Element | null {
   const [selectedLevel, setSelectedLevel] = useState<SkillLevel>(2);
   const [notes, setNotes] = useState<string>("");
@@ -67,6 +70,7 @@ export function SkillDetailDrawer({
   const currentLabel = getSkillLevelName(skill.currentLevel);
   const requiredLabel = getSkillLevelName(skill.requiredLevel);
   const relatedNodes = getRelatedRoadmapNodes(skill.roadmapNodeIds);
+  const linkedEvidence = evidence.filter((e) => e.skillIds.includes(skill.id));
 
   const handleSave = (e: React.FormEvent) => {
     e.preventDefault();
@@ -91,13 +95,13 @@ export function SkillDetailDrawer({
         aria-modal="true"
         aria-labelledby="skill-drawer-title"
         data-testid="skill-drawer"
-        className="fixed inset-y-0 right-0 z-50 flex w-full max-w-xl flex-col border-l border-border bg-surface shadow-2xl animate-in slide-in-from-right duration-200"
+        className="fixed inset-y-0 right-0 z-50 flex w-full max-w-xl flex-col border-l border-border-hairline bg-surface shadow-lg animate-in slide-in-from-right duration-200"
       >
         {/* Header */}
-        <div className="flex items-center justify-between border-b border-border p-5 sm:p-6 bg-surface">
+        <div className="flex items-center justify-between border-b border-border-hairline p-5 sm:p-6 bg-surface">
           <div>
             <div className="flex items-center gap-2">
-              <span className="text-xs font-bold uppercase tracking-wider text-text-muted">
+              <span className="text-xs font-bold uppercase tracking-wider text-ink-muted">
                 {skill.category}
               </span>
               <span className="text-border">•</span>
@@ -105,7 +109,7 @@ export function SkillDetailDrawer({
             </div>
             <h2
               id="skill-drawer-title"
-              className="mt-1.5 text-lg sm:text-xl font-bold text-text-darkest leading-snug"
+              className="mt-1.5 text-lg sm:text-xl font-bold text-ink-primary leading-snug"
             >
               {skill.name}
             </h2>
@@ -115,7 +119,7 @@ export function SkillDetailDrawer({
             type="button"
             onClick={onClose}
             aria-label="Close skill details"
-            className="flex h-9 w-9 items-center justify-center rounded-lg border border-border text-text-muted hover:bg-surface-secondary hover:text-text-darkest transition-colors cursor-pointer"
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-md border border-border-hairline text-ink-muted hover:bg-surface-subtle hover:text-ink-primary transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink-primary sm:h-9 sm:w-9"
           >
             <X className="h-4 w-4" />
           </button>
@@ -125,26 +129,26 @@ export function SkillDetailDrawer({
         <div className="flex-1 overflow-y-auto p-5 sm:p-6 space-y-6">
           {/* Description */}
           <div>
-            <h4 className="text-xs font-bold uppercase tracking-wider text-text-muted mb-2">
+            <h4 className="text-xs font-bold uppercase tracking-wider text-ink-muted mb-2">
               Competency Scope
             </h4>
-            <p className="text-sm text-text-secondary leading-relaxed rounded-xl border border-border bg-surface-secondary/40 p-3.5">
+            <p className="text-sm text-ink-secondary leading-relaxed rounded-md border border-border-hairline bg-surface-subtle/40 p-3.5">
               {skill.description}
             </p>
           </div>
 
           {/* Level & Gap Benchmark Comparison */}
-          <div className="rounded-xl border border-border bg-surface-secondary p-4 space-y-3">
+          <div className="rounded-md border border-border-hairline bg-surface-subtle p-4 space-y-3">
             <div className="flex items-center justify-between text-xs">
               <div>
-                <span className="text-text-muted">Current Proficiency:</span>{" "}
-                <strong className="text-text-primary font-bold">
+                <span className="text-ink-muted">Current Proficiency:</span>{" "}
+                <strong className="text-ink-primary font-bold">
                   Level {skill.currentLevel} ({currentLabel})
                 </strong>
               </div>
               <div>
-                <span className="text-text-muted">Required Benchmark:</span>{" "}
-                <strong className="text-text-secondary font-bold">
+                <span className="text-ink-muted">Required Benchmark:</span>{" "}
+                <strong className="text-ink-secondary font-bold">
                   Level {skill.requiredLevel} ({requiredLabel})
                 </strong>
               </div>
@@ -165,24 +169,24 @@ export function SkillDetailDrawer({
             />
 
             <div className="flex items-center justify-between pt-1 text-xs">
-              <span className="text-text-muted">
+              <span className="text-ink-muted">
                 Gap Difference:{" "}
                 {skill.gap > 0 ? (
-                  <strong className="text-danger font-bold">
+                  <strong className="text-accent-terracotta font-bold">
                     {skill.gap} {skill.gap === 1 ? "level gap" : "levels gap"}
                   </strong>
                 ) : (
-                  <strong className="text-success font-bold">
+                  <strong className="text-accent-sage font-bold">
                     Benchmark satisfied
                   </strong>
                 )}
               </span>
 
               {skill.lastAssessedAt && (
-                <span className="flex items-center gap-1 text-[11px] text-text-muted">
+                <span className="flex items-center gap-1 text-[11px] text-ink-muted">
                   <Clock className="h-3 w-3" />
                   <span>
-                    Last assessed:{" "}
+                    Record timestamp:{" "}
                     {new Date(skill.lastAssessedAt).toLocaleDateString(undefined, {
                       month: "short",
                       day: "numeric",
@@ -198,10 +202,10 @@ export function SkillDetailDrawer({
           <form onSubmit={handleSave} className="space-y-4">
             <div>
               <div className="flex items-center justify-between mb-2">
-                <label className="text-xs font-bold uppercase tracking-wider text-text-muted">
+                <label className="text-xs font-bold uppercase tracking-wider text-ink-muted">
                   Update Self-Assessed Proficiency
                 </label>
-                <span className="text-xs font-semibold text-accent">
+                <span className="text-xs font-semibold text-accent-steel">
                   Level {selectedLevel}: {SKILL_LEVEL_NAMES[selectedLevel]}
                 </span>
               </div>
@@ -215,10 +219,10 @@ export function SkillDetailDrawer({
                   return (
                     <label
                       key={lvl}
-                      className={`flex items-start gap-3 rounded-xl border p-3 cursor-pointer transition-all ${
+                      className={`flex items-start gap-3 rounded-md border p-3 cursor-pointer transition-all ${
                         isSelected
-                          ? "border-accent bg-accent-muted/10 shadow-2xs"
-                          : "border-border bg-surface hover:border-border-dark"
+                          ? "border-ink-primary bg-accent-steel-subtle"
+                          : "border-border-hairline bg-surface hover:border-ink-muted"
                       }`}
                     >
                       <input
@@ -228,20 +232,20 @@ export function SkillDetailDrawer({
                         data-testid={`level-radio-${lvl}`}
                         checked={isSelected}
                         onChange={() => setSelectedLevel(lvl)}
-                        className="mt-0.5 text-accent focus:ring-accent"
+                        className="mt-0.5 text-accent-steel focus:ring-ink-primary"
                       />
                       <div className="flex-1 min-w-0">
                         <div className="flex items-center justify-between gap-2">
-                          <span className="text-xs font-bold text-text-darkest">
+                          <span className="text-xs font-bold text-ink-primary">
                             Level {lvl} — {SKILL_LEVEL_NAMES[lvl]}
                           </span>
                           {isBenchmark && (
-                            <span className="rounded bg-accent/10 px-1.5 py-0.5 text-[10px] font-semibold text-accent">
+                            <span className="rounded bg-accent-steel/10 px-1.5 py-0.5 text-[10px] font-semibold text-accent-steel">
                               Role Target
                             </span>
                           )}
                         </div>
-                        <p className="mt-0.5 text-[11px] text-text-secondary leading-normal">
+                        <p className="mt-0.5 text-[11px] text-ink-secondary leading-normal">
                           {SKILL_LEVEL_DESCRIPTIONS[lvl]}
                         </p>
                       </div>
@@ -255,10 +259,10 @@ export function SkillDetailDrawer({
             <div>
               <label
                 htmlFor="skill-notes"
-                className="block text-xs font-bold uppercase tracking-wider text-text-muted mb-1.5"
+                className="block text-xs font-bold uppercase tracking-wider text-ink-muted mb-1.5"
               >
                 Self-Assessment Notes & Context{" "}
-                <span className="text-text-muted font-normal lowercase">(optional)</span>
+                <span className="text-ink-muted font-normal lowercase">(optional)</span>
               </label>
               <textarea
                 id="skill-notes"
@@ -266,7 +270,7 @@ export function SkillDetailDrawer({
                 value={notes}
                 onChange={(e) => setNotes(e.target.value)}
                 placeholder="e.g. Practiced two-pointers on LeetCode; still need to review sliding window..."
-                className="w-full rounded-xl border border-border bg-surface px-3 py-2 text-xs text-text-primary placeholder:text-text-muted focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent resize-none"
+                className="w-full rounded-md border border-border-hairline bg-surface px-3 py-2 text-xs text-ink-primary placeholder:text-ink-muted focus:border-accent-steel focus:outline-none focus:ring-1 focus:ring-ink-primary resize-none"
               />
             </div>
 
@@ -276,7 +280,7 @@ export function SkillDetailDrawer({
                 type="submit"
                 id="save-assessment-btn"
                 data-testid="save-assessment-btn"
-                className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-accent px-4 py-2.5 text-xs font-bold text-accent-foreground shadow-sm hover:bg-accent-dark transition-all cursor-pointer"
+                className="w-full inline-flex min-h-11 items-center justify-center gap-2 rounded-md bg-accent-terracotta px-4 py-2.5 text-xs font-semibold text-white transition-colors hover:bg-accent-terracotta-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink-primary focus-visible:ring-offset-2"
               >
                 {isSavedFeedback ? (
                   <>
@@ -293,17 +297,85 @@ export function SkillDetailDrawer({
             </div>
           </form>
 
+          {/* Supporting Evidence (SKILLS -> EVIDENCE) */}
+          <div className="rounded-lg border border-border-hairline bg-surface p-4 space-y-3" data-testid="skill-evidence-section">
+            <div className="flex items-center justify-between">
+              <h4 className="text-xs font-bold uppercase tracking-wider text-ink-muted flex items-center gap-1.5">
+                <FolderGit2 className="h-3.5 w-3.5 text-accent-steel" aria-hidden="true" />
+                Supporting Evidence ({linkedEvidence.length})
+              </h4>
+              <Link
+                href={`/evidence?skill=${skill.id}&action=add`}
+                className="text-[11px] font-semibold text-accent-steel hover:underline inline-flex items-center gap-1"
+              >
+                <Plus className="h-3 w-3" aria-hidden="true" />
+                <span>Add Evidence</span>
+              </Link>
+            </div>
+
+            {linkedEvidence.length > 0 ? (
+              <div className="space-y-2">
+                {linkedEvidence.map((ev) => {
+                  const cfg = EVIDENCE_TYPE_CONFIG[ev.type] || EVIDENCE_TYPE_CONFIG.other;
+                  return (
+                    <div
+                      key={ev.id}
+                      className="rounded-md border border-border-hairline bg-surface-subtle/50 p-2.5 text-xs space-y-1"
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <span className={"inline-flex items-center rounded px-1.5 py-0.5 text-[10px] font-semibold " + cfg.badgeTone}>
+                          {cfg.label}
+                        </span>
+                        {ev.reviewStatus === "reviewed_by_student" ? (
+                          <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-accent-sage">
+                            <ShieldCheck className="h-2.5 w-2.5" aria-hidden="true" />
+                            Reviewed
+                          </span>
+                        ) : (
+                          <span className="text-[10px] text-ink-muted">Self-assessed</span>
+                        )}
+                      </div>
+                      <p className="font-semibold text-ink-primary">{ev.title}</p>
+                      {ev.url && (
+                        <a
+                          href={ev.url}
+                          target="_blank"
+                          rel="noreferrer noopener"
+                          className="inline-flex items-center gap-1 text-[11px] font-semibold text-accent-steel hover:underline"
+                        >
+                          <span>View reference link</span>
+                          <ExternalLink className="h-2.5 w-2.5" aria-hidden="true" />
+                        </a>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            ) : (
+              <div className="rounded-md border border-dashed border-border-hairline p-3 text-center text-xs text-ink-muted">
+                <p>No supporting evidence records linked yet.</p>
+                <Link
+                  href={`/evidence?skill=${skill.id}&action=add`}
+                  className="mt-1.5 inline-flex items-center gap-1 text-xs font-semibold text-accent-steel hover:underline"
+                >
+                  <Plus className="h-3 w-3" aria-hidden="true" />
+                  <span>Link a project, repo or certificate</span>
+                </Link>
+              </div>
+            )}
+          </div>
+
           {/* Related Roadmap Topics (SKILLS -> ROADMAP) */}
           {relatedNodes.length > 0 && (
             <div>
               <div className="flex items-center justify-between mb-2">
-                <h4 className="text-xs font-bold uppercase tracking-wider text-text-muted flex items-center gap-1.5">
-                  <Compass className="h-3.5 w-3.5 text-info" />
+                <h4 className="text-xs font-bold uppercase tracking-wider text-ink-muted flex items-center gap-1.5">
+                  <Compass className="h-3.5 w-3.5 text-accent-steel" />
                   Related Career Roadmap Milestones ({relatedNodes.length})
                 </h4>
                 <Link
                   href="/roadmap"
-                  className="text-[11px] font-semibold text-accent hover:underline flex items-center gap-1"
+                  className="text-[11px] font-semibold text-accent-steel hover:underline flex items-center gap-1"
                 >
                   <span>Open Roadmap</span>
                   <ArrowRight className="h-3 w-3" />
@@ -317,16 +389,16 @@ export function SkillDetailDrawer({
                   return (
                     <div
                       key={node.id}
-                      className="rounded-xl border border-border bg-surface p-3.5 text-xs space-y-2"
+                      className="rounded-md border border-border-hairline bg-surface p-3.5 text-xs space-y-2"
                     >
                       <div className="flex items-start justify-between gap-3">
                         <div className="flex items-start gap-2.5">
-                          <BookOpen className="h-4 w-4 text-accent shrink-0 mt-0.5" />
+                          <BookOpen className="h-4 w-4 text-accent-steel shrink-0 mt-0.5" />
                           <div>
-                            <div className="text-[10px] font-bold uppercase tracking-wider text-text-muted">
+                            <div className="text-[10px] font-bold uppercase tracking-wider text-ink-muted">
                               Stage 0{node.stageNumber}: {node.stageTitle}
                             </div>
-                            <div className="font-bold text-text-darkest mt-0.5">
+                            <div className="font-bold text-ink-primary mt-0.5">
                               {node.title}
                             </div>
                           </div>
@@ -334,7 +406,7 @@ export function SkillDetailDrawer({
 
                         <Link
                           href={`/roadmap?node=${node.id}`}
-                          className="shrink-0 inline-flex items-center gap-1 text-[11px] font-semibold text-accent hover:underline"
+                          className="shrink-0 inline-flex items-center gap-1 text-[11px] font-semibold text-accent-steel hover:underline"
                         >
                           <span>Explore Topic</span>
                           <ArrowRight className="h-3 w-3" />
@@ -343,9 +415,9 @@ export function SkillDetailDrawer({
 
                       {/* Associated tasks for this node (SKILLS -> TASKS) */}
                       {nodeTasks.length > 0 && (
-                        <div className="pt-2 border-t border-border/60">
-                          <div className="text-[10px] font-bold uppercase tracking-wider text-text-muted mb-1.5 flex items-center gap-1">
-                            <CheckSquare className="h-3 w-3 text-accent" />
+                        <div className="pt-2 border-t border-border-hairline/60">
+                          <div className="text-[10px] font-bold uppercase tracking-wider text-ink-muted mb-1.5 flex items-center gap-1">
+                            <CheckSquare className="h-3 w-3 text-accent-steel" />
                             Connected Tasks ({nodeTasks.length})
                           </div>
                           <div className="space-y-1">
@@ -353,12 +425,12 @@ export function SkillDetailDrawer({
                               <Link
                                 key={t.id}
                                 href={`/tasks?taskId=${t.id}`}
-                                className="flex items-center justify-between p-1.5 rounded-lg bg-surface-secondary/70 hover:bg-surface-secondary text-[11px] text-text-darkest"
+                                className="flex items-center justify-between p-1.5 rounded-lg bg-surface-subtle/70 hover:bg-surface-subtle text-[11px] text-ink-primary"
                               >
-                                <span className={t.status === "completed" ? "line-through text-text-muted" : "font-medium"}>
+                                <span className={t.status === "completed" ? "line-through text-ink-muted" : "font-medium"}>
                                   {t.title}
                                 </span>
-                                <span className="text-[10px] uppercase font-bold text-text-muted">
+                                <span className="text-[10px] uppercase font-bold text-ink-muted">
                                   {t.status}
                                 </span>
                               </Link>

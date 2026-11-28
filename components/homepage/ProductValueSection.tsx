@@ -1,139 +1,79 @@
 import React from "react";
-import {
-  Compass,
-  CheckSquare,
-  AlertCircle,
-  Award,
-  ArrowRight,
-  ShieldCheck,
-  Zap,
-} from "lucide-react";
-import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/Card";
 import Link from "next/link";
+import { ArrowUpRight, BookOpen, CheckSquare, ShieldCheck, Target } from "lucide-react";
 
-const VALUE_PROPS = [
+const WORKSPACES = [
   {
-    icon: Compass,
-    title: "Personalized Career Roadmap",
-    tagline: "Tailored to your target role",
-    description:
-      "Follow a structured sequence of milestones tailored for Software Engineers, Full Stack Developers, Data Analysts, or Cloud DevOps. Clear prerequisite paths keep your study focused.",
-    highlight: "Role-specific milestones",
-    linkText: "Explore roadmap stages",
+    index: "01",
+    icon: BookOpen,
+    title: "Follow a structured roadmap",
+    description: "Work through milestones with clear prerequisites and links to learning resources.",
     href: "/roadmap",
+    label: "Explore roadmap",
   },
   {
+    index: "02",
     icon: CheckSquare,
-    title: "Preparation & Task Tracking",
-    tagline: "Organize daily preparation",
-    description:
-      "Break down heavy preparation into actionable daily goals across DSA, CS theory, aptitude, and portfolio projects. Track status, priority, and deadlines with zero clutter.",
-    highlight: "Daily consistency engine",
-    linkText: "View task workspace",
+    title: "Turn preparation into tasks",
+    description: "Break a broad goal into specific work, then keep its status and due date in view.",
     href: "/tasks",
+    label: "Open tasks",
   },
   {
-    icon: AlertCircle,
-    title: "Skill-Gap Visibility",
-    tagline: "Know where you are weak before interviewers do",
-    description:
-      "Avoid blind spots in technical interviews. CareerPilot detects low-progress areas across 7 placement pillars and prioritizes high-impact revision before campus drives.",
-    highlight: "Weighted gap analysis",
-    linkText: "Inspect skill tracking",
+    index: "03",
+    icon: Target,
+    title: "See recorded skill evidence",
+    description: "Assess competencies against your selected role and keep notes beside each assessment.",
     href: "/skills",
+    label: "View skills",
   },
   {
-    icon: Award,
-    title: "Placement Readiness Score",
-    tagline: "Objective benchmark out of 100",
-    description:
-      "Understand your readiness level (Beginner, Developing, Advanced, Interview-Ready) calculated through a deterministic weighted model across core hiring dimensions.",
-    highlight: "Objective hiring indicator",
-    linkText: "Check readiness metrics",
+    index: "04",
+    icon: ShieldCheck,
+    title: "Understand readiness",
+    description: "Review the evidence behind your score, its coverage and any conditions still unmet.",
     href: "/readiness",
+    label: "Read about readiness",
   },
 ];
 
 export function ProductValueSection(): React.JSX.Element {
   return (
-    <section className="py-16 md:py-24 border-y border-border bg-surface">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        {/* Section Heading */}
-        <div className="mx-auto max-w-3xl text-center">
-          <div className="inline-flex items-center gap-1.5 rounded-full bg-accent-muted px-3 py-1 text-xs font-semibold text-accent">
-            <Zap className="h-3.5 w-3.5" />
-            Built for Complete Placement Preparedness
-          </div>
-          <h2 className="mt-4 text-3xl font-bold tracking-tight text-text-darkest sm:text-4xl">
-            Why Students Succeed with CareerPilot
+    <section id="how-it-works" className="border-b border-border-hairline bg-surface py-16 md:py-20">
+      <div className="mx-auto max-w-[1120px] px-4 sm:px-6">
+        <div className="max-w-2xl">
+          <p className="font-micro text-accent-steel">One preparation system</p>
+          <h2 className="mt-3 font-display text-3xl font-bold tracking-tight text-ink-primary sm:text-4xl">
+            Make the next step easier to see.
           </h2>
-          <p className="mt-3 text-base text-text-secondary leading-relaxed">
-            Unlike generic learning roadmaps that only tell you what to learn, CareerPilot tracks what you have finished, exposes what you are weak at, and tells you if you are truly ready.
+          <p className="mt-4 text-base leading-7 text-ink-secondary">
+            CareerPilot connects the plan, the work and the evidence so you can decide what deserves your attention next.
           </p>
         </div>
 
-        {/* 4 Core Value Cards */}
-        <div className="mt-12 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-          {VALUE_PROPS.map((prop, idx) => {
-            const Icon = prop.icon;
-            return (
-              <Card key={idx} hover className="flex flex-col justify-between p-6">
-                <div>
-                  <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-accent-muted text-accent mb-5">
-                    <Icon className="h-6 w-6" />
-                  </div>
-                  <div className="text-xs font-semibold uppercase tracking-wider text-accent mb-1">
-                    {prop.tagline}
-                  </div>
-                  <CardTitle className="text-lg mb-2">{prop.title}</CardTitle>
-                  <CardDescription className="text-sm">
-                    {prop.description}
-                  </CardDescription>
-                </div>
-
-                <div className="mt-6 pt-4 border-t border-border flex items-center justify-between">
-                  <span className="text-xs font-medium text-text-muted">
-                    {prop.highlight}
-                  </span>
-                  <Link
-                    href={prop.href}
-                    className="inline-flex items-center gap-1 text-xs font-semibold text-accent hover:text-accent-dark transition-colors"
-                  >
-                    <span>View</span>
-                    <ArrowRight className="h-3 w-3" />
+        <div className="mt-10 grid grid-cols-1 gap-x-10 md:grid-cols-2">
+          {WORKSPACES.map(({ index, icon: Icon, title, description, href, label }) => (
+            <article key={index} className="border-t border-border-hairline py-6">
+              <div className="flex items-start gap-4">
+                <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-accent-steel-subtle text-accent-steel">
+                  <Icon aria-hidden="true" className="h-4 w-4" />
+                </span>
+                <div className="min-w-0 flex-1">
+                  <p className="font-micro text-ink-muted">{index}</p>
+                  <h3 className="mt-1 text-base font-semibold text-ink-primary">{title}</h3>
+                  <p className="mt-2 text-sm leading-6 text-ink-secondary">{description}</p>
+                  <Link href={href} className="mt-4 inline-flex min-h-11 items-center gap-1 text-sm font-semibold text-accent-steel hover:text-ink-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-steel">
+                    {label}<ArrowUpRight aria-hidden="true" className="h-4 w-4" />
                   </Link>
                 </div>
-              </Card>
-            );
-          })}
+              </div>
+            </article>
+          ))}
         </div>
 
-        {/* Guarantees row */}
-        <div className="mt-12 rounded-xl bg-surface-secondary border border-border p-6 flex flex-col md:flex-row items-center justify-around gap-6 text-center md:text-left">
-          <div className="flex items-center gap-3">
-            <ShieldCheck className="h-6 w-6 text-success shrink-0" />
-            <div>
-              <div className="text-sm font-semibold text-text-primary">
-                Privacy First & Local Storage
-              </div>
-              <div className="text-xs text-text-secondary">
-                Your preparation data stays securely in your browser. No third-party tracking.
-              </div>
-            </div>
-          </div>
-          <div className="h-8 w-px bg-border hidden md:block" />
-          <div className="flex items-center gap-3">
-            <Zap className="h-6 w-6 text-accent shrink-0" />
-            <div>
-              <div className="text-sm font-semibold text-text-primary">
-                Deterministic Scoring
-              </div>
-              <div className="text-xs text-text-secondary">
-                Pure weighted algorithms based on tangible progress, not unpredictable AI estimates.
-              </div>
-            </div>
-          </div>
-        </div>
+        <p className="mt-4 border-t border-border-hairline pt-5 text-sm leading-6 text-ink-muted">
+          Your records stay in this browser and can be exported from the report workspace. CareerPilot provides preparation guidance; it does not guarantee placement.
+        </p>
       </div>
     </section>
   );

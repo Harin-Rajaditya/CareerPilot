@@ -60,46 +60,46 @@ Before building a component:
 - `TaskEmptyState` (`components/tasks/TaskEmptyState.tsx`): Contextual task/search/filter empty states with secondary actions.
 
 ### Skills (`components/skills/`)
-- `SkillHeader` (`components/skills/SkillHeader.tsx`): Header showing target role, assessment coverage, and filter controls.
-- `SkillStats` (`components/skills/SkillStats.tsx`): Metric cards for strong skills, on-track, needs improvement, and critical gaps.
-- `SkillFilters` (`components/skills/SkillFilters.tsx`): Filter tabs for all, strong, on-track, needs improvement, and critical gaps.
-- `SkillCard` (`components/skills/SkillCard.tsx`): Interactive skill card with 5-level proficiency selector, required level target, and gap badge.
-- `SkillDetailDrawer` (`components/skills/SkillDetailDrawer.tsx`): Slide-over drawer showing skill description, level expectations, and linked roadmap nodes.
-- `SkillStatusBadge` (`components/skills/SkillStatusBadge.tsx`): Semantic badge for skill gap status.
-- `SkillEmptyState` (`components/skills/SkillEmptyState.tsx`): Empty state for filtered skill lists.
+- `SkillHeader` (`components/skills/SkillHeader.tsx`): Editorial role-specific heading with target, competency count, and five-level assessment context.
+- `SkillStats` (`components/skills/SkillStats.tsx`): Compact average recorded proficiency and status distribution across strong, on-track, improvement, and critical-gap categories.
+- `SkillFilters` (`components/skills/SkillFilters.tsx`): Underline status tabs plus unified search, preparation-domain, and sort controls.
+- `SkillCard` (`components/skills/SkillCard.tsx`): Competency matrix row with current level, required benchmark, status, gap, roadmap links and assessment/detail actions.
+- `SkillDetailDrawer` (`components/skills/SkillDetailDrawer.tsx`): Five-level self-assessment and notes form, benchmark comparison, related Roadmap milestones, connected Tasks, and save feedback.
+- `SkillStatusBadge` (`components/skills/SkillStatusBadge.tsx`): Semantic sage/steel/neutral/terracotta status treatment for skill-gap classification.
+- `SkillEmptyState` (`components/skills/SkillEmptyState.tsx`): Career-goal setup state plus contextual search/filter and unavailable competency states.
 
 ### Placement Readiness (`components/readiness/`)
-- `ReadinessHeader` (`components/readiness/ReadinessHeader.tsx`): Page title, last calculated date, and refresh action.
-- `ReadinessHero` (`components/readiness/ReadinessHero.tsx`): Large score gauge, readiness tier pill, provisional status indicator, and gate badge.
-- `ReadinessBreakdown` (`components/readiness/ReadinessBreakdown.tsx`): 5-dimension score breakdown with earned vs. max points.
-- `ReadinessCoverage` (`components/readiness/ReadinessCoverage.tsx`): Data coverage indicator explaining provisional scoring.
-- `ReadinessGateBlockers` (`components/readiness/ReadinessGateBlockers.tsx`): Visual status of all 5 Interview Ready Gate requirements.
-- `ReadinessBlockers` (`components/readiness/ReadinessBlockers.tsx`): Identified preparation blockers hindering advancement.
-- `ReadinessStrengths` (`components/readiness/ReadinessStrengths.tsx`): Highlighted competencies where student exceeds targets.
-- `ReadinessRecommendations` (`components/readiness/ReadinessRecommendations.tsx`): Priority recommendations with actionable links.
-- `ReadinessTrend` (`components/readiness/ReadinessTrend.tsx`): Historical readiness trend chart.
-- `ReadinessEmptyState` (`components/readiness/ReadinessEmptyState.tsx`): First-time guidance when data coverage is low.
+- `ReadinessHeader` (`components/readiness/ReadinessHeader.tsx`): Editorial diagnostic heading with selected role, provisional/full coverage status, and calculation timestamp.
+- `ReadinessHero` (`components/readiness/ReadinessHero.tsx`): Editorial score presentation with tier, provisional status, and explicit 80+ gate-blocked explanation.
+- `ReadinessBreakdown` (`components/readiness/ReadinessBreakdown.tsx`): Five-dimension contribution ledger with weighted points, evidence details, and explicit unavailable dimensions.
+- `ReadinessCoverage` (`components/readiness/ReadinessCoverage.tsx`): Active-dimension coverage and technical skill-record timestamp coverage, explicitly noting that a timestamp does not prove an explicit self-assessment.
+- `ReadinessGateBlockers` (`components/readiness/ReadinessGateBlockers.tsx`): Numbered status rows for all five mandatory Interview Ready gate conditions and remaining blockers.
+- `ReadinessBlockers` (`components/readiness/ReadinessBlockers.tsx`): Ordered preparation gaps with critical-gap emphasis and link to skill benchmarks.
+- `ReadinessStrengths` (`components/readiness/ReadinessStrengths.tsx`): Current strengths signals returned by the canonical evaluation.
+- `ReadinessRecommendations` (`components/readiness/ReadinessRecommendations.tsx`): Up to three deterministic recommendations with validated target links.
+- `ReadinessTrend` (`components/readiness/ReadinessTrend.tsx`): Historical readiness snapshot table with current-to-previous comparison.
+- `ReadinessEmptyState` (`components/readiness/ReadinessEmptyState.tsx`): Career-goal setup and insufficient-evidence guidance, including the 60% scoring threshold.
 
 ### Progress & Analytics (`components/progress/`)
-- `ProgressHeader` (`components/progress/ProgressHeader.tsx`): Progress page title, progress band pill, and explainability modal.
-- `ProgressOverview` (`components/progress/ProgressOverview.tsx`): 3-component progress formula cards (Roadmap 50%, Tasks 30%, Skills 20%).
-- `ProgressTrend` (`components/progress/ProgressTrend.tsx`): Historical progress trend line with time-window selector (7d, 30d, 90d, All Time).
-- `CategoryProgress` (`components/progress/CategoryProgress.tsx`): Taxonomy-wide category completion bars across 8 domains.
-- `ConsistencyHeatmap` (`components/progress/ConsistencyHeatmap.tsx`): 28-day activity heatmap grid, active-day count, and streak badges.
-- `FocusAreas` (`components/progress/FocusAreas.tsx`): Deterministic focus cards highlighting lagging categories and unassessed skills.
-- `ProgressInsights` (`components/progress/ProgressInsights.tsx`): Rule-based automated insights on progress acceleration, stagnation, and milestones.
-- `ActivityHistory` (`components/progress/ActivityHistory.tsx`): Chronological log of student actions with category filtering.
-- `ProgressEmptyState` (`components/progress/ProgressEmptyState.tsx`): Guidance for students with insufficient progress data.
+- `ProgressHeader` (`components/progress/ProgressHeader.tsx`): Editorial preparation analytics heading with selected role, current evidence coverage, calculation timestamp, and direct Readiness/Roadmap navigation.
+- `ProgressOverview` (`components/progress/ProgressOverview.tsx`): Preparation Progress score and weighted contribution ledger for Roadmap (50%), Tasks (30%), and Skill Assessment Coverage (20%), including provisional/missing-dimension explanations.
+- `ProgressTrend` (`components/progress/ProgressTrend.tsx`): Historical daily snapshot comparison with 7/30/90-day and all-time selectors, baseline/change KPIs, and saved-score bars.
+- `CategoryProgress` (`components/progress/CategoryProgress.tsx`): Eight curriculum-domain activity indicators, strongest/weakest summaries, and compact Roadmap/Task/Skill breakdowns.
+- `ConsistencyHeatmap` (`components/progress/ConsistencyHeatmap.tsx`): Current/longest streaks and 7/28-day activity counts, plus the engine's up-to-14 recent active dates; does not imply a full 28-day date feed.
+- `FocusAreas` (`components/progress/FocusAreas.tsx`): Ordered deterministic preparation priorities with existing module deep links.
+- `ProgressInsights` (`components/progress/ProgressInsights.tsx`): Rule-based observations for trend, cadence, and dimension gaps with positive/attention/neutral semantics.
+- `ActivityHistory` (`components/progress/ActivityHistory.tsx`): Chronological activity audit trail with All/Roadmap/Tasks/Skills/Achievements category filters and 7/30-day or all-time windows.
+- `ProgressEmptyState` (`components/progress/ProgressEmptyState.tsx`): Career-goal setup and 60%-coverage guidance, explaining unavailable dimensions and valid preparation entry points.
 
 ### Achievements (`components/achievements/`)
-- `AchievementHeader` (`components/achievements/AchievementHeader.tsx`): Header showing total earned milestones and completion percentage.
-- `AchievementStats` (`components/achievements/AchievementStats.tsx`): Summary metrics by category (Roadmap, Tasks, Skills, Consistency, Readiness, Progress).
-- `LatestAchievement` (`components/achievements/LatestAchievement.tsx`): Showcase banner highlighting the most recently unlocked milestone.
-- `AchievementProgress` (`components/achievements/AchievementProgress.tsx`): Category-by-category unlock progress bars.
-- `AchievementFilters` (`components/achievements/AchievementFilters.tsx`): Filter tabs for all, unlocked, locked, and category filters.
-- `AchievementGrid` (`components/achievements/AchievementGrid.tsx`): Responsive grid of achievement cards.
-- `AchievementCard` (`components/achievements/AchievementCard.tsx`): Individual achievement card with icon, title, description, criteria, and earned date.
-- `AchievementEmptyState` (`components/achievements/AchievementEmptyState.tsx`): Empty state for achievement filters.
+- `AchievementHeader` (`components/achievements/AchievementHeader.tsx`): Editorial recognition heading, live earned/catalog count, and JSON export with success/failure feedback based on the download result.
+- `AchievementStats` (`components/achievements/AchievementStats.tsx`): Compact catalog, earned, remaining, and attainment summary.
+- `LatestAchievement` (`components/achievements/LatestAchievement.tsx`): Latest permanent recognition with category and earned date, or a first-milestone empty state.
+- `AchievementProgress` (`components/achievements/AchievementProgress.tsx`): Six-domain attainment ledger using existing definitions and earned records.
+- `AchievementFilters` (`components/achievements/AchievementFilters.tsx`): Accessible status tabs, category selector, catalog search and live result count.
+- `AchievementGrid` (`components/achievements/AchievementGrid.tsx`): Responsive catalog grid preserving all 23 deterministic definitions.
+- `AchievementCard` (`components/achievements/AchievementCard.tsx`): Neutral editorial milestone row/card with semantic earned/locked status, existing progress label/bar, and permanent earned date.
+- `AchievementEmptyState` (`components/achievements/AchievementEmptyState.tsx`): Contextual no-match state with filter reset.
 
 ### Dashboard (`components/dashboard/`)
 - `DashboardMetric` (`components/dashboard/DashboardSections.tsx`): Editorial metric link for Preparation Progress or Placement Readiness, with tabular values, semantic status text, coverage context, and a compact linear indicator.
@@ -112,8 +112,15 @@ Before building a component:
 - `DashboardPage` (`app/(workspace)/dashboard/page.tsx`): Client-side state orchestration that reads the existing `careerpilot:v1:state`, invokes canonical progress/readiness/consistency/skill/roadmap engines, adapts existing recommendations, and preserves task mutations. It does not implement new score formulas or write a new storage schema.
 
 ### Application Page Workspaces
-- `ReportDossierView` (`app/(workspace)/report/page.tsx`): Printable student career dossier with `@media print` styling, readiness breakdown, and CSV/JSON export actions.
-- `ProfileManagerView` (`app/(workspace)/profile/page.tsx`): Profile overview with direct modal editing for personal and academic information.
+- `ReportDossierView` (`app/(workspace)/report/page.tsx`): Printable preparation dossier with readiness breakdown and CSV/JSON exports; role-specific content is omitted when no target role is selected.
+- `ProfileManagerView` (`app/(workspace)/profile/page.tsx`): Editorial profile overview with direct editing for personal, academic, career-goal, and baseline preparation details; keeps the existing local save behavior.
+
+### Public Landing
+- `HeroSection` (`components/homepage/HeroSection.tsx`): Product introduction and accurate workspace preview without synthetic student metrics.
+- `ProductValueSection` (`components/homepage/ProductValueSection.tsx`): Links the core roadmap, task, skill and readiness workspaces to their purpose.
+- `RoadmapPreviewSection` (`components/homepage/RoadmapPreviewSection.tsx`): Uses the actual Software Development Engineer roadmap template as an explicitly labeled example, not student progress.
+- `ReadinessPreviewSection` (`components/homepage/ReadinessPreviewSection.tsx`): Explains the existing weighted readiness dimensions and evidence threshold from engine constants.
+- `FinalCtaSection` (`components/homepage/FinalCtaSection.tsx`): Onboarding and roadmap entry points with local-storage context.
 
 ## Planned Component Families (Future Scope)
 

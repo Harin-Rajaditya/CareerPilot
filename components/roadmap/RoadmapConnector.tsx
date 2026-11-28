@@ -1,5 +1,4 @@
 import React from "react";
-import { CheckCircle2, ChevronDown } from "lucide-react";
 
 interface RoadmapConnectorProps {
   isCompleted?: boolean;
@@ -11,13 +10,13 @@ export function RoadmapConnector({
   stageNumber,
 }: RoadmapConnectorProps): React.JSX.Element {
   return (
-    <div className="flex items-center gap-3 py-1 pl-5" aria-hidden="true">
-      <span className={"h-5 w-px " + (isCompleted ? "bg-accent-sage" : "bg-border-hairline")} />
-      {isCompleted ? (
-        <CheckCircle2 className="h-3 w-3 text-accent-sage" />
-      ) : (
-        <ChevronDown className="h-3 w-3 text-ink-muted" />
-      )}
+    <div className="flex w-10 items-center justify-center py-1.5" aria-hidden="true">
+      <span
+        className={
+          "w-0.5 h-7 rounded-full " +
+          (isCompleted ? "bg-accent-sage" : "bg-border-hairline")
+        }
+      />
       {stageNumber ? <span className="sr-only">After stage {stageNumber}</span> : null}
     </div>
   );

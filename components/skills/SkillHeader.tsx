@@ -1,5 +1,5 @@
 import React from "react";
-import { Sparkles, Compass, ShieldAlert } from "lucide-react";
+import { ShieldAlert } from "lucide-react";
 
 interface SkillHeaderProps {
   targetRole: string;
@@ -13,36 +13,36 @@ export function SkillHeader({
   totalSkillsCount,
 }: SkillHeaderProps): React.JSX.Element {
   return (
-    <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-      <div>
-        <div className="flex flex-wrap items-center gap-2 mb-1.5">
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-accent-muted px-3 py-1 text-xs font-semibold text-accent">
-            <Sparkles className="h-3.5 w-3.5" />
-            <span>Skill Intelligence</span>
-          </span>
-          <span
-            data-testid="target-role-badge"
-            className="inline-flex items-center rounded-full bg-surface-secondary border border-border px-2.5 py-0.5 text-xs font-medium text-text-secondary"
-          >
-            {targetRole}
-          </span>
-          {isFallback && (
-            <span
-              data-testid="fallback-track-badge"
-              className="inline-flex items-center gap-1 rounded-full bg-warning-lightest border border-warning/30 px-2.5 py-0.5 text-[11px] font-medium text-warning-foreground"
-            >
-              <ShieldAlert className="h-3 w-3" />
-              <span>Placement Foundation Track</span>
-            </span>
-          )}
+    <header className="border-b border-border-hairline pb-6" data-testid="skills-header">
+      <p className="font-micro text-ink-muted">COMPETENCY & ROLE BENCHMARKS</p>
+      <div className="mt-2 flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+        <div className="min-w-0">
+          <h1 className="font-display text-3xl font-bold tracking-[-0.025em] text-ink-primary sm:text-4xl">
+            Skills & competency matrix
+          </h1>
+          <p className="mt-2 max-w-2xl text-sm leading-relaxed text-ink-secondary">
+            Compare your current proficiency with the expectations for your selected career path. Assess each competency to identify where preparation effort matters most.
+          </p>
+          <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-2 text-xs text-ink-muted">
+            <span>Target role: <strong className="font-semibold text-ink-secondary">{targetRole}</strong></span>
+            <span aria-hidden="true">·</span>
+            <span className="tabular-nums">{totalSkillsCount} competencies</span>
+            {isFallback && (
+              <>
+                <span aria-hidden="true">·</span>
+                <span className="inline-flex items-center gap-1 text-ink-secondary">
+                  <ShieldAlert className="h-3.5 w-3.5" aria-hidden="true" />
+                  General placement foundation
+                </span>
+              </>
+            )}
+          </div>
         </div>
-        <h1 className="text-2xl font-bold tracking-tight text-text-darkest sm:text-3xl">
-          Skill Gap Analysis & Tracking
-        </h1>
-        <p className="mt-1 text-sm text-text-secondary">
-          Monitor your mastery across {totalSkillsCount} placement-critical competencies, evaluate self-assessed proficiency against industry benchmarks, and target preparation where gaps are widest.
+        <p className="shrink-0 text-xs text-ink-muted lg:text-right">
+          Five-level self-assessment
+          <span className="mt-1 block font-display text-lg font-semibold text-ink-primary">L1 — L5</span>
         </p>
       </div>
-    </div>
+    </header>
   );
 }

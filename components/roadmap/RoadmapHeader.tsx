@@ -1,5 +1,5 @@
 import React from "react";
-import { CheckCircle2, Clock, Sparkles } from "lucide-react";
+import { CheckCircle2, Clock } from "lucide-react";
 import type { DerivedRoadmap } from "@/types";
 
 interface RoadmapHeaderProps {
@@ -40,7 +40,7 @@ export function RoadmapHeader({
           </div>
         </div>
 
-        <div className="border-t border-border-hairline pt-4 lg:border-l lg:border-t-0 lg:pl-6 lg:pt-0">
+        <div className="rounded-lg border border-border-hairline bg-surface p-4 sm:p-5 lg:border-0 lg:border-l lg:border-t-0 lg:bg-transparent lg:p-0 lg:pl-6 lg:pt-0">
           <div className="flex items-end justify-between gap-4">
             <div>
               <p className="font-micro text-ink-muted">ROADMAP COMPLETION</p>
@@ -65,35 +65,34 @@ export function RoadmapHeader({
               style={{ width: roadmap.overallProgress + "%" }}
             />
           </div>
-          <div className="mt-4 grid grid-cols-3 divide-x divide-border-hairline text-xs">
-            <div className="pr-2">
+          <div className="mt-4 grid grid-cols-3 divide-x divide-border-hairline border-y border-border-hairline/60 py-2.5 text-xs">
+            <div className="pr-3">
               <p className="font-display text-lg font-semibold tabular-nums text-ink-primary">
                 {roadmap.availableNodesCount}
               </p>
               <p className="mt-0.5 text-ink-muted">Available</p>
             </div>
-            <div className="px-3">
-              <p className="flex items-center gap-1 font-display text-lg font-semibold tabular-nums text-accent-steel">
+            <div className="px-3 text-center sm:text-left">
+              <p className="font-display text-lg font-semibold tabular-nums text-accent-steel">
                 {roadmap.inProgressNodesCount}
-                <Sparkles className="h-3 w-3" aria-hidden="true" />
               </p>
               <p className="mt-0.5 text-ink-muted">In progress</p>
             </div>
-            <div className="pl-3">
+            <div className="pl-3 text-right sm:text-left">
               <p className="font-display text-lg font-semibold tabular-nums text-ink-primary">
                 {roadmap.completedNodesCount}
               </p>
               <p className="mt-0.5 text-ink-muted">Completed</p>
             </div>
           </div>
-          <div className="mt-3 flex flex-wrap items-center gap-3 text-[11px] text-ink-muted">
+          <div className="mt-3.5 flex flex-wrap items-center justify-between gap-2.5 text-[11px] text-ink-muted sm:justify-start sm:gap-4">
             <span className="inline-flex items-center gap-1">
-              <CheckCircle2 className="h-3 w-3 text-accent-sage" aria-hidden="true" />
-              {roadmap.completedHours} hrs completed
+              <CheckCircle2 className="h-3 w-3 text-accent-sage shrink-0" aria-hidden="true" />
+              <span>{roadmap.completedHours} hrs completed</span>
             </span>
             <span className="inline-flex items-center gap-1">
-              <Clock className="h-3 w-3" aria-hidden="true" />
-              {roadmap.totalEstimatedHours - roadmap.completedHours} hrs remaining
+              <Clock className="h-3 w-3 text-accent-steel shrink-0" aria-hidden="true" />
+              <span>{roadmap.totalEstimatedHours - roadmap.completedHours} hrs remaining</span>
             </span>
           </div>
         </div>

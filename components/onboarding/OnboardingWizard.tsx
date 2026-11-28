@@ -7,7 +7,6 @@ import {
   ArrowRight,
   ArrowLeft,
   CheckCircle2,
-  Sparkles,
   Compass,
   User,
   Target,
@@ -28,6 +27,7 @@ import {
   TargetCompanyType,
 } from "@/types";
 import { getStoredProfile, saveProfile } from "@/lib/storage";
+import { generatePlacementTimelines } from "@/lib/timeline";
 
 const CAREER_PATHS = [
   "Software Development",
@@ -71,15 +71,6 @@ const ROLES_BY_PATH: Record<string, string[]> = {
     "QA / Test Automation Engineer",
   ],
 };
-
-const TIMELINES = [
-  "July 2026",
-  "October 2026",
-  "December 2026",
-  "April 2027",
-  "June 2027",
-  "December 2027",
-];
 
 const COMPANY_TYPES: TargetCompanyType[] = [
   "Product Company",
@@ -136,10 +127,20 @@ export function OnboardingWizard(): React.JSX.Element {
   const [branch, setBranch] = useState(BRANCHES[0]);
   const [graduationYear, setGraduationYear] = useState("2027");
 
+  // Dynamic placement timelines based on current graduation year
+  const parsedGradYear = React.useMemo(() => {
+    const parsed = parseInt(graduationYear, 10);
+    return isNaN(parsed) ? 2027 : parsed;
+  }, [graduationYear]);
+
+  const availableTimelines = React.useMemo(() => {
+    return generatePlacementTimelines(parsedGradYear);
+  }, [parsedGradYear]);
+
   // Form Fields: Step 2 Career Goal
   const [careerPath, setCareerPath] = useState(CAREER_PATHS[0]);
   const [targetRole, setTargetRole] = useState(ROLES_BY_PATH[CAREER_PATHS[0]][0]);
-  const [placementTimeline, setPlacementTimeline] = useState(TIMELINES[1]);
+  const [placementTimeline, setPlacementTimeline] = useState("");
   const [companyType, setCompanyType] = useState<TargetCompanyType>("Product Company");
 
   // Form Fields: Step 3 Preparation
@@ -147,6 +148,18 @@ export function OnboardingWizard(): React.JSX.Element {
 
   // Validation Errors
   const [errors, setErrors] = useState<Record<string, string>>({});
+
+  // Synchronize placementTimeline whenever available options change
+  useEffect(() => {
+    if (availableTimelines.length > 0) {
+      // If currently selected timeline is still valid for this graduation year, preserve it!
+      if (!placementTimeline || !availableTimelines.includes(placementTimeline)) {
+        setPlacementTimeline(availableTimelines[0]);
+      }
+    } else {
+      setPlacementTimeline("");
+    }
+  }, [availableTimelines, placementTimeline]);
 
   // Load existing profile from LocalStorage on mount
   useEffect(() => {
@@ -158,13 +171,23 @@ export function OnboardingWizard(): React.JSX.Element {
       setCollege(existing.personal.college || "");
       setDegree(existing.personal.degree || DEGREES[0]);
       setBranch(existing.personal.branch || BRANCHES[0]);
-      setGraduationYear(String(existing.personal.graduationYear || 2027));
+
+      const loadedGradYear = existing.personal.graduationYear || 2027;
+      setGraduationYear(String(loadedGradYear));
 
       if (existing.careerGoal) {
         const path = existing.careerGoal.careerPath || CAREER_PATHS[0];
         setCareerPath(path);
         setTargetRole(existing.careerGoal.targetRole || ROLES_BY_PATH[path]?.[0] || "");
-        setPlacementTimeline(existing.careerGoal.placementTimeline || TIMELINES[1]);
+
+        const validForLoaded = generatePlacementTimelines(loadedGradYear);
+        const existingTimeline = existing.careerGoal.placementTimeline;
+        if (existingTimeline && validForLoaded.includes(existingTimeline)) {
+          setPlacementTimeline(existingTimeline);
+        } else if (validForLoaded.length > 0) {
+          setPlacementTimeline(validForLoaded[0]);
+        }
+
         if (existing.careerGoal.companyType) {
           setCompanyType(existing.careerGoal.companyType);
         }
@@ -233,8 +256,11 @@ export function OnboardingWizard(): React.JSX.Element {
     if (!targetRole) {
       newErrors.targetRole = "Please select a target role.";
     }
-    if (!placementTimeline) {
-      newErrors.placementTimeline = "Please select your target placement timeline.";
+    if (!placementTimeline || !availableTimelines.includes(placementTimeline)) {
+      newErrors.placementTimeline =
+        availableTimelines.length === 0
+          ? `All placement windows for graduation year ${graduationYear} have already elapsed. Please update your graduation year in Step 1.`
+          : "Please select your target placement timeline.";
     }
 
     setErrors(newErrors);
@@ -376,12 +402,9 @@ export function OnboardingWizard(): React.JSX.Element {
     <div className="mx-auto max-w-3xl px-4 py-12 sm:px-6 lg:px-8">
       {/* Welcome Header */}
       <div className="text-center mb-8">
-        <div className="inline-flex items-center gap-2 rounded-full bg-accent-muted px-3.5 py-1 text-xs font-semibold text-accent mb-3">
-          <Sparkles className="h-3.5 w-3.5" />
-          <span>Personal Placement Configuration</span>
-        </div>
+        <p className="font-micro text-accent-steel mb-3">Personal Placement Configuration</p>
 
-        <h1 className="text-3xl font-extrabold tracking-tight text-text-darkest sm:text-4xl">
+        <h1 className="text-3xl font-bold tracking-tight text-text-darkest sm:text-4xl">
           Build Your Placement Roadmap
         </h1>
 
@@ -478,6 +501,17 @@ export function OnboardingWizard(): React.JSX.Element {
                 />
               </div>
 
+              <div className="sm:col-span-2">
+                <SelectField
+                  label="Branch / Department"
+                  required
+                  options={BRANCHES}
+                  value={branch}
+                  onChange={(e) => setBranch(e.target.value)}
+                  error={errors.branch}
+                />
+              </div>
+
               <div>
                 <SelectField
                   label="Degree Program"
@@ -486,17 +520,6 @@ export function OnboardingWizard(): React.JSX.Element {
                   value={degree}
                   onChange={(e) => setDegree(e.target.value)}
                   error={errors.degree}
-                />
-              </div>
-
-              <div>
-                <SelectField
-                  label="Branch / Department"
-                  required
-                  options={BRANCHES}
-                  value={branch}
-                  onChange={(e) => setBranch(e.target.value)}
-                  error={errors.branch}
                 />
               </div>
 
@@ -527,7 +550,7 @@ export function OnboardingWizard(): React.JSX.Element {
             <div className="pt-4 border-t border-border flex justify-end">
               <button
                 type="submit"
-                className="inline-flex items-center gap-2 rounded-md bg-accent px-6 py-2.5 text-sm font-semibold text-accent-foreground shadow-sm hover:bg-accent-dark transition-colors"
+                className="inline-flex items-center gap-2 rounded-md bg-accent-terracotta px-6 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-accent-terracotta-hover transition-colors"
               >
                 <span>Continue to Career Goal</span>
                 <ArrowRight className="h-4 w-4" />
@@ -585,15 +608,34 @@ export function OnboardingWizard(): React.JSX.Element {
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <SelectField
-                    label="Target Placement Timeline"
-                    required
-                    options={TIMELINES}
-                    value={placementTimeline}
-                    onChange={(e) => setPlacementTimeline(e.target.value)}
-                    error={errors.placementTimeline}
-                    helperText="When you expect campus drives or hiring tests."
-                  />
+                  {availableTimelines.length > 0 ? (
+                    <SelectField
+                      label="Target Placement Timeline"
+                      required
+                      options={availableTimelines}
+                      value={placementTimeline}
+                      onChange={(e) => {
+                        setPlacementTimeline(e.target.value);
+                        if (errors.placementTimeline) {
+                          setErrors((prev) => {
+                            const next = { ...prev };
+                            delete next.placementTimeline;
+                            return next;
+                          });
+                        }
+                      }}
+                      error={errors.placementTimeline}
+                      helperText="When you expect campus drives or hiring tests."
+                    />
+                  ) : (
+                    <div className="rounded-md border border-amber-300 bg-amber-50 p-3.5 text-xs text-amber-900 space-y-1">
+                      <p className="font-bold">No upcoming placement windows</p>
+                      <p>
+                        All placement windows for graduation year {graduationYear} have already elapsed.
+                        Please return to Step 1 and select an upcoming graduation year.
+                      </p>
+                    </div>
+                  )}
                 </div>
 
                 <div>
@@ -620,7 +662,7 @@ export function OnboardingWizard(): React.JSX.Element {
 
               <button
                 type="submit"
-                className="inline-flex items-center gap-2 rounded-md bg-accent px-6 py-2.5 text-sm font-semibold text-accent-foreground shadow-sm hover:bg-accent-dark transition-colors"
+                className="inline-flex items-center gap-2 rounded-md bg-accent-terracotta px-6 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-accent-terracotta-hover transition-colors"
               >
                 <span>Continue to Preparation</span>
                 <ArrowRight className="h-4 w-4" />
@@ -643,10 +685,30 @@ export function OnboardingWizard(): React.JSX.Element {
             </div>
 
             {/* Preparation Category Ratings */}
-            <PreparationRating
-              values={preparation}
-              onChange={handlePreparationChange}
-            />
+            {isEditingExisting ? (
+              <div className="rounded-xl border border-border-hairline bg-surface p-5 text-xs space-y-3">
+                <div className="flex items-start gap-3">
+                  <div className="rounded-full bg-accent-steel-subtle p-2 text-accent-steel shrink-0 mt-0.5">
+                    <Layers className="h-4 w-4" />
+                  </div>
+                  <div className="space-y-1">
+                    <p className="font-semibold text-ink-primary">Skill levels preserved</p>
+                    <p className="text-ink-secondary leading-relaxed">
+                      Your existing skill levels are preserved when editing your profile. To update them, visit the{" "}
+                      <Link href="/skills" className="font-semibold text-accent-steel underline hover:text-ink-primary">
+                        Skills page
+                      </Link>
+                      .
+                    </p>
+                  </div>
+                </div>
+              </div>
+            ) : (
+              <PreparationRating
+                values={preparation}
+                onChange={handlePreparationChange}
+              />
+            )}
 
             {/* Summary preview block */}
             <div className="rounded-xl border border-accent/30 bg-accent-muted/40 p-4 text-xs">
@@ -671,7 +733,7 @@ export function OnboardingWizard(): React.JSX.Element {
 
               <button
                 type="submit"
-                className="inline-flex items-center gap-2 rounded-md bg-accent px-7 py-3 text-sm font-semibold text-accent-foreground shadow-sm hover:bg-accent-dark transition-colors"
+                className="inline-flex items-center gap-2 rounded-md bg-accent-terracotta px-7 py-3 text-sm font-semibold text-white shadow-sm hover:bg-accent-terracotta-hover transition-colors"
               >
                 <Save className="h-4 w-4" />
                 <span>{isEditingExisting ? "Save Updated Profile" : "Create My Career Roadmap"}</span>

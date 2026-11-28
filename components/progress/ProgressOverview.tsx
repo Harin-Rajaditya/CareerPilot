@@ -1,13 +1,5 @@
 import React from "react";
-import {
-  TrendingUp,
-  Map as MapIcon,
-  CheckSquare,
-  Sparkles,
-  Info,
-  AlertCircle,
-  HelpCircle,
-} from "lucide-react";
+import { Info, Map, CheckSquare, Layers, CircleHelp, AlertCircle } from "lucide-react";
 import { PreparationProgressEvaluation, ProgressBand } from "@/types";
 import { ProgressBar } from "@/components/ui/ProgressBar";
 import { PROGRESS_BAND_CONFIG } from "@/lib/progress";
@@ -16,342 +8,171 @@ interface ProgressOverviewProps {
   evaluation: PreparationProgressEvaluation;
 }
 
-export function ProgressOverview({
-  evaluation,
-}: ProgressOverviewProps): React.JSX.Element {
-  const { score, displayScore, band, bandLabel, isProvisional, hasNumericScore, dataCoverage, dimensions } = evaluation;
+const DIMENSIONS = [
+  {
+    key: "roadmap" as const,
+    title: "Roadmap progress",
+    subtitle: "Completed milestones across the selected career curriculum",
+    weight: "50%",
+    max: 50,
+    Icon: Map,
+  },
+  {
+    key: "tasks" as const,
+    title: "Task completion",
+    subtitle: "Completed preparation tasks from the active task list",
+    weight: "30%",
+    max: 30,
+    Icon: CheckSquare,
+  },
+  {
+    key: "skills" as const,
+    title: "Skill assessment coverage",
+    subtitle: "Share of role competencies with recorded assessment data",
+    weight: "20%",
+    max: 20,
+    Icon: Layers,
+  },
+];
+
+const BAND_TONE: Record<ProgressBand, string> = {
+  "getting-started": "text-ink-secondary bg-surface-subtle",
+  "building-momentum": "text-accent-steel bg-accent-steel-subtle",
+  "strong-progress": "text-accent-terracotta bg-accent-terracotta/10",
+  "high-progress": "text-accent-sage bg-accent-sage-subtle",
+};
+
+const BAND_BAR: Record<ProgressBand, "accent" | "success" | "warning"> = {
+  "getting-started": "warning",
+  "building-momentum": "accent",
+  "strong-progress": "accent",
+  "high-progress": "success",
+};
+
+export function ProgressOverview({ evaluation }: ProgressOverviewProps): React.JSX.Element {
+  const { displayScore, band, bandLabel, isProvisional, hasNumericScore, dataCoverage, dimensions } = evaluation;
   const bandInfo = PROGRESS_BAND_CONFIG[band];
 
-  // Band styles
-  const bandBadgeClasses: Record<ProgressBand, string> = {
-    "getting-started": "bg-surface-secondary text-text-secondary border-border",
-    "building-momentum": "bg-info-lightest text-info border-info/30",
-    "strong-progress": "bg-accent-muted text-accent border-accent/30",
-    "high-progress": "bg-success-lightest text-success border-success/30",
-  };
-
-  const bandProgressBarColor: Record<ProgressBand, "accent" | "success" | "warning"> = {
-    "getting-started": "warning",
-    "building-momentum": "accent",
-    "strong-progress": "accent",
-    "high-progress": "success",
-  };
-
-  const dimRoadmap = dimensions.roadmap;
-  const dimTasks = dimensions.tasks;
-  const dimSkills = dimensions.skills;
-
   return (
-    <div className="space-y-6" data-testid="progress-overview">
-      {/* 1. Crucial Differentiation Notice: Progress ≠ Readiness */}
-      <div className="flex items-start gap-3 rounded-2xl border border-accent/20 bg-accent-muted/40 p-4 text-xs text-text-secondary">
-        <Info className="h-4 w-4 shrink-0 text-accent mt-0.5" />
-        <div className="leading-relaxed">
-          <strong className="font-bold text-text-darkest">Preparation Progress is distinct from Placement Readiness:</strong>{" "}
-          Preparation Progress measures your cumulative syllabus coverage and completion velocity across Roadmap (50%), Tasks (30%), and Skill Assessment Coverage (20%). It tracks <em>how much preparation work you have done</em>. It is completely independent from your Placement Readiness Score (which evaluates competitive benchmarks and interview gates).
-        </div>
+    <section className="space-y-5" data-testid="progress-overview">
+      <div className="flex items-start gap-3 border-l-2 border-accent-steel bg-accent-steel-subtle/50 px-4 py-3.5">
+        <Info className="mt-0.5 h-4 w-4 shrink-0 text-accent-steel" aria-hidden="true" />
+        <p className="text-xs leading-relaxed text-ink-secondary">
+          <strong className="font-semibold text-ink-primary">Preparation Progress is not Placement Readiness.</strong>{" "}
+          This score tracks curriculum coverage and execution: Roadmap 50%, Tasks 30%, and Skill Assessment Coverage 20%. Placement Readiness is a separate evaluation of role benchmarks and interview eligibility.
+        </p>
       </div>
 
-      {/* 2. Hero Score Card */}
-      <div
-        data-testid="progress-hero"
-        className="relative overflow-hidden rounded-3xl border border-border bg-surface p-6 sm:p-8 shadow-xs"
-      >
-        <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
-          <div className="space-y-3 max-w-xl">
-            <div className="flex flex-wrap items-center gap-2.5">
-              <span
-                data-testid="progress-band-badge"
-                className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-bold ${bandBadgeClasses[band]}`}
-              >
-                <TrendingUp className="h-3.5 w-3.5" />
-                <span>{bandLabel}</span>
-              </span>
-
-              {isProvisional && (
-                <span className="rounded-full bg-warning-lightest border border-warning/30 px-2.5 py-0.5 text-[11px] font-semibold text-warning-foreground">
-                  Provisional Score ({dataCoverage}% Data Coverage)
-                </span>
-              )}
-            </div>
-
-            <div className="flex items-baseline gap-2">
-              <span
-                data-testid="progress-score-display"
-                className="text-5xl sm:text-6xl font-black tracking-tight text-text-darkest"
-              >
-                {hasNumericScore ? displayScore : "—"}
-              </span>
-              <span className="text-xl font-bold text-text-muted">/ 100</span>
-            </div>
-
-            <p className="text-sm text-text-secondary leading-relaxed">
-              {bandInfo.description}
-            </p>
-
-            {isProvisional && (
-              <div className="text-[11px] text-text-muted bg-surface-secondary/70 p-2.5 rounded-xl border border-border-light">
-                <span className="font-semibold text-text-darkest">Provisional Calculation:</span> Missing dimensions are excluded from the available maximum rather than penalized as zeroes.
-              </div>
-            )}
-          </div>
-
-          {/* Quick Progress Bar Visualizer */}
-          <div className="w-full lg:w-72 rounded-2xl border border-border bg-surface-secondary/40 p-5 space-y-4">
-            <div className="flex items-center justify-between text-xs">
-              <span className="font-bold text-text-darkest">Overall Progress</span>
-              <span className="font-extrabold text-accent">{displayScore}%</span>
-            </div>
-            <ProgressBar
-              value={displayScore}
-              size="md"
-              color={bandProgressBarColor[band]}
-            />
-            <div className="flex justify-between text-[10px] text-text-muted">
-              <span>0% Getting Started</span>
-              <span>50% Strong</span>
-              <span>100%</span>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* 3. Component Breakdown Cards (50 / 30 / 20) */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4" data-testid="progress-breakdown">
-        {/* Dimension 1: Roadmap (50%) */}
-        <div
-          data-testid="dimension-card-roadmap"
-          className="flex flex-col justify-between rounded-2xl border border-border bg-surface p-5 shadow-xs transition-shadow hover:shadow-sm"
-        >
-          <div>
-            <div className="flex items-start justify-between gap-3 mb-3">
-              <div className="flex items-center gap-2.5">
-                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-accent-muted text-accent">
-                  <MapIcon className="h-4 w-4" />
-                </div>
-                <div>
-                  <h3 className="text-sm font-bold text-text-darkest">
-                    Roadmap Progress
-                  </h3>
-                  <div className="text-[11px] text-text-muted">
-                    Weight: 50% (max 50 pts)
-                  </div>
-                </div>
-              </div>
-
-              {dimRoadmap.isAvailable ? (
-                <div className="text-right">
-                  <div className="text-lg font-extrabold text-text-darkest">
-                    {dimRoadmap.score}{" "}
-                    <span className="text-xs font-semibold text-text-muted">/ 50</span>
-                  </div>
-                  <div className="text-[11px] font-semibold text-accent">
-                    {dimRoadmap.percentage}%
-                  </div>
-                </div>
-              ) : (
-                <span className="inline-flex items-center gap-1 rounded-full bg-warning-lightest border border-warning/30 px-2 py-0.5 text-[10px] font-semibold text-warning-foreground">
-                  <AlertCircle className="h-3 w-3" />
-                  Unavailable
-                </span>
-              )}
-            </div>
-
-            <p className="text-xs text-text-secondary leading-relaxed mb-4">
-              Measures completion across all stages of your career preparation curriculum.
-            </p>
-          </div>
-
-          <div className="space-y-3 pt-3 border-t border-border-light">
-            <ProgressBar
-              value={dimRoadmap.isAvailable ? dimRoadmap.percentage : 0}
-              size="sm"
-              color={dimRoadmap.percentage >= 60 ? "success" : "accent"}
-            />
-            <div className="flex items-center justify-between text-[11px] text-text-muted">
-              <span className="truncate max-w-[180px]">{dimRoadmap.details}</span>
-              <span className="font-semibold text-text-secondary shrink-0 ml-1">
-                {dimRoadmap.isAvailable ? `${dimRoadmap.score}/50 pts` : "Excluded (50 pts)"}
-              </span>
-            </div>
-          </div>
-        </div>
-
-        {/* Dimension 2: Tasks (30%) */}
-        <div
-          data-testid="dimension-card-tasks"
-          className="flex flex-col justify-between rounded-2xl border border-border bg-surface p-5 shadow-xs transition-shadow hover:shadow-sm"
-        >
-          <div>
-            <div className="flex items-start justify-between gap-3 mb-3">
-              <div className="flex items-center gap-2.5">
-                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-accent-muted text-accent">
-                  <CheckSquare className="h-4 w-4" />
-                </div>
-                <div>
-                  <h3 className="text-sm font-bold text-text-darkest">
-                    Task Completion
-                  </h3>
-                  <div className="text-[11px] text-text-muted">
-                    Weight: 30% (max 30 pts)
-                  </div>
-                </div>
-              </div>
-
-              {dimTasks.isAvailable ? (
-                <div className="text-right">
-                  <div className="text-lg font-extrabold text-text-darkest">
-                    {dimTasks.score}{" "}
-                    <span className="text-xs font-semibold text-text-muted">/ 30</span>
-                  </div>
-                  <div className="text-[11px] font-semibold text-accent">
-                    {dimTasks.percentage}%
-                  </div>
-                </div>
-              ) : (
-                <span className="inline-flex items-center gap-1 rounded-full bg-warning-lightest border border-warning/30 px-2 py-0.5 text-[10px] font-semibold text-warning-foreground">
-                  <AlertCircle className="h-3 w-3" />
-                  Unavailable
-                </span>
-              )}
-            </div>
-
-            <p className="text-xs text-text-secondary leading-relaxed mb-4">
-              Measures completion ratio of all active preparation tasks in your queue.
-            </p>
-          </div>
-
-          <div className="space-y-3 pt-3 border-t border-border-light">
-            <ProgressBar
-              value={dimTasks.isAvailable ? dimTasks.percentage : 0}
-              size="sm"
-              color={dimTasks.percentage >= 60 ? "success" : "accent"}
-            />
-            <div className="flex items-center justify-between text-[11px] text-text-muted">
-              <span className="truncate max-w-[180px]">{dimTasks.details}</span>
-              <span className="font-semibold text-text-secondary shrink-0 ml-1">
-                {dimTasks.isAvailable ? `${dimTasks.score}/30 pts` : "Excluded (30 pts)"}
-              </span>
-            </div>
-          </div>
-        </div>
-
-        {/* Dimension 3: Skills Assessment (20%) */}
-        <div
-          data-testid="dimension-card-skills"
-          className="flex flex-col justify-between rounded-2xl border border-border bg-surface p-5 shadow-xs transition-shadow hover:shadow-sm"
-        >
-          <div>
-            <div className="flex items-start justify-between gap-3 mb-3">
-              <div className="flex items-center gap-2.5">
-                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-accent-muted text-accent">
-                  <Sparkles className="h-4 w-4" />
-                </div>
-                <div>
-                  <h3 className="text-sm font-bold text-text-darkest">
-                    Skill Assessment Coverage
-                  </h3>
-                  <div className="text-[11px] text-text-muted">
-                    Weight: 20% (max 20 pts)
-                  </div>
-                </div>
-              </div>
-
-              {dimSkills.isAvailable ? (
-                <div className="text-right">
-                  <div className="text-lg font-extrabold text-text-darkest">
-                    {dimSkills.score}{" "}
-                    <span className="text-xs font-semibold text-text-muted">/ 20</span>
-                  </div>
-                  <div className="text-[11px] font-semibold text-accent">
-                    {dimSkills.percentage}%
-                  </div>
-                </div>
-              ) : (
-                <span className="inline-flex items-center gap-1 rounded-full bg-warning-lightest border border-warning/30 px-2 py-0.5 text-[10px] font-semibold text-warning-foreground">
-                  <AlertCircle className="h-3 w-3" />
-                  Unavailable
-                </span>
-              )}
-            </div>
-
-            <p className="text-xs text-text-secondary leading-relaxed mb-4">
-              Measures what portion of your target role competency catalog has been audited.
-            </p>
-          </div>
-
-          <div className="space-y-3 pt-3 border-t border-border-light">
-            <ProgressBar
-              value={dimSkills.isAvailable ? dimSkills.percentage : 0}
-              size="sm"
-              color={dimSkills.percentage >= 60 ? "success" : "accent"}
-            />
-            <div className="flex items-center justify-between text-[11px] text-text-muted">
-              <span className="truncate max-w-[180px]">{dimSkills.details}</span>
-              <span className="font-semibold text-text-secondary shrink-0 ml-1">
-                {dimSkills.isAvailable ? `${dimSkills.score}/20 pts` : "Excluded (20 pts)"}
-              </span>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* 4. Exact Mathematical Explainability Table */}
-      <div className="rounded-2xl border border-border bg-surface p-5">
-        <div className="flex items-center justify-between pb-3 border-b border-border">
-          <div className="flex items-center gap-2">
-            <HelpCircle className="h-4 w-4 text-accent" />
-            <h3 className="text-sm font-bold text-text-darkest">
-              Exact Mathematical Explainability
-            </h3>
-          </div>
-          <span className="text-xs font-mono font-semibold text-accent">
-            Progress = 0.50×Roadmap + 0.30×Tasks + 0.20×Skills
-          </span>
-        </div>
-
-        <div className="mt-4 grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
-          <div className="p-3 rounded-xl bg-surface-secondary/60">
-            <div className="text-text-muted text-[11px]">Roadmap (50%)</div>
-            <div className="text-base font-extrabold text-text-darkest mt-1">
-              {dimRoadmap.isAvailable ? `${dimRoadmap.score} / 50` : "Unavailable"}
-            </div>
-            <div className="text-[10px] text-text-muted mt-0.5">
-              {dimRoadmap.completedCount} of {dimRoadmap.totalCount} nodes
-            </div>
-          </div>
-
-          <div className="p-3 rounded-xl bg-surface-secondary/60">
-            <div className="text-text-muted text-[11px]">Tasks (30%)</div>
-            <div className="text-base font-extrabold text-text-darkest mt-1">
-              {dimTasks.isAvailable ? `${dimTasks.score} / 30` : "Unavailable"}
-            </div>
-            <div className="text-[10px] text-text-muted mt-0.5">
-              {dimTasks.completedCount} of {dimTasks.totalCount} tasks
-            </div>
-          </div>
-
-          <div className="p-3 rounded-xl bg-surface-secondary/60">
-            <div className="text-text-muted text-[11px]">Skill Audits (20%)</div>
-            <div className="text-base font-extrabold text-text-darkest mt-1">
-              {dimSkills.isAvailable ? `${dimSkills.score} / 20` : "Unavailable"}
-            </div>
-            <div className="text-[10px] text-text-muted mt-0.5">
-              {dimSkills.completedCount} of {dimSkills.totalCount} assessed
-            </div>
-          </div>
-
-          <div className="p-3 rounded-xl bg-accent-muted/40 border border-accent/20">
-            <div className="text-accent font-bold text-[11px]">Total Progress</div>
-            <div className="text-base font-black text-accent mt-1">
-              {hasNumericScore ? `${displayScore} / 100` : "No Score (<60%)"}
-            </div>
-            <div className="text-[10px] text-accent mt-0.5 font-semibold">
+      <div data-testid="progress-hero" className="grid gap-6 border-y border-border-hairline bg-surface px-4 py-6 sm:grid-cols-[minmax(0,1fr)_minmax(260px,360px)] sm:items-center sm:px-6 sm:py-7">
+        <div className="min-w-0">
+          <p className="font-micro text-ink-muted">OVERALL PREPARATION PROGRESS</p>
+          <div className="mt-2 flex flex-wrap items-baseline gap-x-3 gap-y-1">
+            <span data-testid="progress-score-display" className="font-display text-6xl font-semibold tracking-[-0.055em] tabular-nums text-ink-primary sm:text-7xl">
+              {hasNumericScore ? displayScore : "—"}
+            </span>
+            <span className="text-lg font-medium text-ink-muted">/ 100</span>
+            <span data-testid="progress-band-badge" className={"inline-flex items-center rounded-md px-2.5 py-1 text-xs font-semibold " + BAND_TONE[band]}>
               {bandLabel}
+            </span>
+          </div>
+          <p className="mt-3 max-w-xl text-sm leading-relaxed text-ink-secondary">{bandInfo.description}</p>
+          {isProvisional && (
+            <div data-testid="progress-provisional-note" className="mt-4 flex items-start gap-2 text-xs leading-relaxed text-ink-muted">
+              <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true"/>
+              Provisional calculation · {dataCoverage}% coverage. Unavailable dimensions are excluded from the available maximum, not counted as zero.
             </div>
+          )}
+        </div>
+
+        <div className="border-t border-border-hairline pt-4 sm:border-l sm:border-t-0 sm:pl-6 sm:pt-0">
+          <div className="flex items-end justify-between gap-3">
+            <div>
+              <p className="font-micro text-ink-muted">CURRENT POSITION</p>
+              <p className="mt-1 text-xs text-ink-secondary">{isProvisional ? "Renormalized across available dimensions" : "Full 100-point model"}</p>
+            </div>
+            <span className="font-display text-2xl font-semibold tabular-nums text-ink-primary">{hasNumericScore ? displayScore : "—"}%</span>
+          </div>
+          <div className="mt-3">
+            <ProgressBar value={hasNumericScore ? displayScore : 0} size="lg" color={BAND_BAR[band]} />
+          </div>
+          <div className="mt-3 flex items-center justify-between text-[10px] text-ink-muted">
+            <span>0 · Getting started</span>
+            <span>100 · Complete</span>
+          </div>
+          <div className="mt-4 flex items-center justify-between border-t border-border-hairline pt-3 text-xs">
+            <span className="text-ink-muted">Evidence coverage</span>
+            <strong className="tabular-nums text-ink-primary">{dataCoverage}%</strong>
           </div>
         </div>
       </div>
-    </div>
+
+      <div data-testid="progress-breakdown" className="border-y border-border-hairline bg-surface">
+        <div className="flex flex-col gap-1 border-b border-border-hairline px-4 py-3 sm:px-5">
+          <p className="font-micro text-ink-muted">WEIGHTED CONTRIBUTIONS</p>
+          <h2 className="font-display text-lg font-semibold text-ink-primary">Where your progress comes from</h2>
+          <p className="text-xs leading-relaxed text-ink-secondary">Each dimension contributes up to its fixed share of the 100-point preparation score.</p>
+        </div>
+
+        {DIMENSIONS.map(({ key, title, subtitle, weight, max, Icon }) => {
+          const dimension = dimensions[key];
+          return (
+            <article key={key} data-testid={"dimension-card-" + key} className="grid gap-3 border-b border-border-hairline px-4 py-4 last:border-b-0 sm:grid-cols-[minmax(190px,0.9fr)_minmax(0,1.4fr)_110px] sm:items-center sm:gap-5 sm:px-5">
+              <div className="flex min-w-0 items-start gap-3">
+                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-surface-subtle text-ink-secondary">
+                  <Icon className="h-4 w-4" aria-hidden="true"/>
+                </span>
+                <div className="min-w-0">
+                  <h3 className="text-sm font-semibold text-ink-primary">{title}</h3>
+                  <p className="mt-0.5 text-[11px] leading-relaxed text-ink-muted">{subtitle}</p>
+                  <p className="mt-1 text-[10px] font-semibold uppercase tracking-[0.08em] text-ink-muted">Weight {weight}</p>
+                </div>
+              </div>
+
+              <div className="min-w-0">
+                {dimension.isAvailable ? (
+                  <>
+                    <div className="flex items-center justify-between gap-2 text-xs">
+                      <span className="text-ink-secondary">{dimension.details}</span>
+                      <strong className="shrink-0 tabular-nums text-ink-primary">{dimension.percentage}%</strong>
+                    </div>
+                    <div className="mt-2">
+                      <ProgressBar value={dimension.percentage} size="sm" color={dimension.percentage >= 75 ? "success" : dimension.percentage >= 40 ? "accent" : "warning"}/>
+                    </div>
+                  </>
+                ) : (
+                  <p className="flex items-center gap-1.5 text-xs text-ink-muted">
+                    <AlertCircle className="h-3.5 w-3.5" aria-hidden="true"/>
+                    Unavailable · excluded from this calculation
+                  </p>
+                )}
+              </div>
+
+              <div className="flex items-baseline justify-between gap-2 border-t border-border-hairline pt-2 sm:flex sm:flex-col sm:items-end sm:gap-1 sm:border-0 sm:pt-0 sm:text-right">
+                {dimension.isAvailable ? (
+                  <p className="font-display text-xl font-semibold tabular-nums text-ink-primary">
+                    {dimension.score}<span className="ml-1 text-xs font-medium text-ink-muted">/ {max} pts</span>
+                  </p>
+                ) : (
+                  <p className="text-xs font-semibold text-ink-muted leading-tight">
+                    — / {max} pts
+                  </p>
+                )}
+                <span className="text-[10px] text-ink-muted">{dimension.completedCount}/{dimension.totalCount} recorded</span>
+              </div>
+            </article>
+          );
+        })}
+      </div>
+
+      <div className="flex flex-col gap-2 border-l-2 border-border-hairline px-3 py-2 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex items-center gap-2">
+          <CircleHelp className="h-4 w-4 shrink-0 text-ink-muted" aria-hidden="true"/>
+          <span className="text-xs font-semibold text-ink-secondary">Scoring formula</span>
+        </div>
+        <code className="text-[11px] leading-relaxed text-ink-muted">
+          Progress = 0.50 × Roadmap + 0.30 × Tasks + 0.20 × Skill Coverage
+        </code>
+      </div>
+    </section>
   );
 }

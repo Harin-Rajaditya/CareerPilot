@@ -241,14 +241,16 @@ export function ActiveTasksSection({
   tasks,
   totalActiveTasks,
   onToggle,
+  className,
 }: {
   tasks: PreparationTask[];
   totalActiveTasks: number;
   onToggle: (task: PreparationTask) => void;
+  className?: string;
 }): React.JSX.Element {
   return (
     <section
-      className="rounded-lg border border-border-hairline bg-surface p-5 sm:p-6"
+      className={`rounded-lg border border-border-hairline bg-surface p-5 sm:p-6 ${className || ""}`}
       data-testid="dashboard-active-tasks"
     >
       <SectionHeading
@@ -450,14 +452,16 @@ export function SkillFocusSection({
   hasCareerGoal,
   assessedCount,
   skills,
+  className,
 }: {
   hasCareerGoal: boolean;
   assessedCount: number;
   skills: DerivedSkill[];
+  className?: string;
 }): React.JSX.Element {
   return (
     <section
-      className="rounded-lg border border-border-hairline bg-surface p-5 sm:p-6"
+      className={`rounded-lg border border-border-hairline bg-surface p-5 sm:p-6 ${className || ""}`}
       data-testid="dashboard-skill-focus"
     >
       <SectionHeading

@@ -73,7 +73,11 @@ export function RoadmapNode({
             <Clock className="h-3 w-3" aria-hidden="true" />
             {node.estimatedHours} hrs
           </span>
-          {node.resources.length > 0 && <span>{node.resources.length} learning resources</span>}
+          {node.resources.length > 0 && (
+            <span>
+              {node.resources.length} learning {node.resources.length === 1 ? "resource" : "resources"}
+            </span>
+          )}
           {node.keyTopics?.slice(0, 2).map((topic, index) => (
             <span key={topic + index} className="border-l border-border-hairline pl-2">{topic}</span>
           ))}

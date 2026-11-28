@@ -31,7 +31,7 @@ export function RoadmapStage({
         type="button"
         onClick={() => setIsExpanded((expanded) => !expanded)}
         aria-expanded={isExpanded}
-        className="grid w-full grid-cols-[42px_minmax(0,1fr)_auto] items-center gap-3 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink-primary sm:gap-4"
+        className="grid w-full grid-cols-[40px_minmax(0,1fr)_auto] items-center gap-3 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink-primary sm:gap-4"
       >
         <span
           className={"flex h-10 w-10 items-center justify-center rounded-md border font-display text-sm font-semibold tabular-nums " + (isComplete
@@ -69,7 +69,7 @@ export function RoadmapStage({
         </span>
       </button>
 
-      <div className="ml-[54px] mt-3 flex items-center gap-3 sm:ml-[58px]">
+      <div className="ml-[52px] mt-3 flex items-center gap-3 sm:ml-[56px]">
         <div className="h-1 min-w-0 flex-1 overflow-hidden rounded-full bg-surface-subtle">
           <div
             className={"h-full rounded-full " + (isComplete ? "bg-accent-sage" : "bg-accent-steel")}
@@ -84,7 +84,7 @@ export function RoadmapStage({
       </div>
 
       {isExpanded && (
-        <div className="ml-[54px] mt-4 border-t border-border-hairline sm:ml-[58px]" data-testid={"roadmap-stage-" + stage.stageNumber}>
+        <div className="ml-[52px] mt-4 border-t border-border-hairline sm:ml-[56px]" data-testid={"roadmap-stage-" + stage.stageNumber}>
           {filteredNodes.length > 0 ? (
             <div className="divide-y divide-border-hairline">
               {filteredNodes.map((node) => (

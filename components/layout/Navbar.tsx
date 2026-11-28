@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import { Menu, ChevronDown } from "lucide-react";
 import { NAV_ITEMS, isRouteActive } from "./nav-config";
 import { MobileNavSheet } from "./MobileNavSheet";
+import { BrandLogo } from "@/components/ui/BrandLogo";
 import { cn } from "@/lib/utils";
 
 export function Navbar(): React.JSX.Element {
@@ -25,15 +26,14 @@ export function Navbar(): React.JSX.Element {
         {/* Brand */}
         <Link
           href="/dashboard"
-          className="flex items-center gap-1.5 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ink-primary rounded py-1"
+          className="flex items-center focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ink-primary rounded py-1"
           aria-label="CareerPilot Dashboard"
         >
-          <span className="font-display font-bold text-lg tracking-tight text-ink-primary">C.</span>
-          <span className="font-display font-bold text-base tracking-tight text-ink-primary">CareerPilot</span>
+          <BrandLogo size="md" />
         </Link>
 
         {/* Desktop Navigation Links (>= 768px) */}
-        <nav className="hidden md:flex items-center gap-1 lg:gap-1.5 h-full" aria-label="Main Navigation">
+        <nav className="hidden md:flex items-center gap-0.5 lg:gap-1.5 h-full" aria-label="Main Navigation">
           {NAV_ITEMS.map((item) => {
             const active = isRouteActive(pathname, item.href);
 
@@ -44,7 +44,7 @@ export function Navbar(): React.JSX.Element {
                     href={item.href}
                     aria-current={pathname === item.href ? "page" : undefined}
                     className={cn(
-                      "inline-flex items-center h-14 px-2.5 lg:px-3 text-sm font-medium transition-colors border-b-2",
+                      "inline-flex items-center h-14 px-1.5 lg:px-3 text-xs lg:text-sm font-medium transition-colors border-b-2",
                       active
                         ? "text-ink-primary border-ink-primary font-semibold"
                         : "text-ink-secondary border-transparent hover:text-ink-primary hover:border-border-hairline"
@@ -92,7 +92,7 @@ export function Navbar(): React.JSX.Element {
                 href={item.href}
                 aria-current={active ? "page" : undefined}
                 className={cn(
-                  "inline-flex items-center h-14 px-2.5 lg:px-3 text-sm font-medium transition-colors border-b-2",
+                  "inline-flex items-center h-14 px-1.5 lg:px-3 text-xs lg:text-sm font-medium transition-colors border-b-2",
                   active
                     ? "text-ink-primary border-ink-primary font-semibold"
                     : "text-ink-secondary border-transparent hover:text-ink-primary hover:border-border-hairline"

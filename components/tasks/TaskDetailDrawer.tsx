@@ -11,7 +11,6 @@ import {
   RotateCcw,
   Edit2,
   Trash2,
-  Sparkles,
   ArrowRight,
 } from "lucide-react";
 import { PreparationTask, RoadmapTemplate } from "@/types";

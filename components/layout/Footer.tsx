@@ -1,6 +1,7 @@
 import React from "react";
 import Link from "next/link";
-import { Compass, ExternalLink, Heart } from "lucide-react";
+import { ExternalLink } from "lucide-react";
+import { BrandLogo } from "@/components/ui/BrandLogo";
 
 export function Footer(): React.JSX.Element {
   return (
@@ -9,14 +10,7 @@ export function Footer(): React.JSX.Element {
         <div className="grid grid-cols-1 gap-8 md:grid-cols-4">
           {/* Brand Col */}
           <div className="space-y-4 md:col-span-2">
-            <div className="flex items-center gap-2">
-              <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-accent-steel text-white">
-                <Compass className="h-4 w-4" />
-              </div>
-              <span className="text-lg font-bold tracking-tight text-ink-primary">
-                Career<span className="text-accent-steel">Pilot</span>
-              </span>
-            </div>
+            <BrandLogo size="md" />
             <p className="max-w-md text-sm leading-relaxed text-ink-secondary">
               Student Career Roadmap and Placement Readiness Tracking System.
               Plan your placement journey, follow structured milestone paths, track daily preparation, and know exactly when you are interview-ready.
@@ -55,6 +49,11 @@ export function Footer(): React.JSX.Element {
               <li>
                 <Link href="/readiness" className="transition hover:text-ink-primary">
                   Readiness Score
+                </Link>
+              </li>
+              <li>
+                <Link href="/evidence" className="transition hover:text-ink-primary">
+                  Evidence
                 </Link>
               </li>
             </ul>

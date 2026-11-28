@@ -14,6 +14,7 @@ export const NAV_ITEMS: NavItem[] = [
   { label: "Roadmap", href: "/roadmap" },
   { label: "Tasks", href: "/tasks" },
   { label: "Skills", href: "/skills" },
+  { label: "Evidence", href: "/evidence" },
   { label: "Readiness", href: "/readiness" },
   {
     label: "Progress",

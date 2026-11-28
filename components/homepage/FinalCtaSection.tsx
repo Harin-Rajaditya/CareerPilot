@@ -1,54 +1,35 @@
 import React from "react";
 import Link from "next/link";
-import { ArrowRight, Compass, CheckCircle2 } from "lucide-react";
+import { ArrowRight, Map } from "lucide-react";
 
 export function FinalCtaSection(): React.JSX.Element {
   return (
-    <section className="py-16 md:py-20 bg-background">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="rounded-3xl border border-border bg-gradient-to-b from-surface to-surface-secondary p-8 md:p-12 text-center shadow-sm">
-          <div className="mx-auto max-w-2xl">
-            <span className="inline-block rounded-full bg-accent-muted px-3 py-1 text-xs font-semibold text-accent mb-4">
-              Zero Setup • 100% Free for Students
-            </span>
-            <h2 className="text-3xl font-extrabold tracking-tight text-text-darkest sm:text-4xl">
-              Ready to Accelerate Your Placement Preparation?
+    <section className="bg-canvas py-16 md:py-20">
+      <div className="mx-auto max-w-[1120px] px-4 sm:px-6">
+        <div className="flex flex-col gap-7 border-y border-border-hairline py-8 md:flex-row md:items-center md:justify-between md:py-10">
+          <div className="max-w-2xl">
+            <p className="font-micro text-accent-steel">Start with your own goal</p>
+            <h2 className="mt-3 font-display text-3xl font-bold tracking-tight text-ink-primary sm:text-4xl">
+              Make preparation feel more manageable.
             </h2>
-            <p className="mt-4 text-base text-text-secondary leading-relaxed">
-              Create your student profile, pick your target career path, and start marking milestones today. Your entire preparation workspace stays saved right in your browser.
+            <p className="mt-3 text-sm leading-6 text-ink-secondary">
+              Choose a target role, build a roadmap and record the work you complete. Your workspace is saved locally in this browser.
             </p>
-
-            <div className="mt-8 flex flex-col sm:flex-row items-center justify-center gap-3">
-              <Link
-                href="/onboarding"
-                className="inline-flex w-full sm:w-auto items-center justify-center gap-2 rounded-md bg-accent px-6 py-3 text-base font-semibold text-accent-foreground shadow-sm transition hover:bg-accent-dark active:scale-[0.98]"
-              >
-                <span>Start My Roadmap</span>
-                <ArrowRight className="h-4 w-4" />
-              </Link>
-              <Link
-                href="/roadmap"
-                className="inline-flex w-full sm:w-auto items-center justify-center gap-2 rounded-md border border-border bg-surface px-6 py-3 text-base font-semibold text-text-primary shadow-sm transition hover:bg-surface-secondary"
-              >
-                <Compass className="h-4 w-4 text-accent" />
-                <span>Browse Roadmap Milestones</span>
-              </Link>
-            </div>
-
-            <div className="mt-6 flex flex-wrap items-center justify-center gap-6 text-xs text-text-muted">
-              <span className="flex items-center gap-1.5">
-                <CheckCircle2 className="h-4 w-4 text-success" />
-                No registration or password needed
-              </span>
-              <span className="flex items-center gap-1.5">
-                <CheckCircle2 className="h-4 w-4 text-success" />
-                Private LocalStorage state
-              </span>
-              <span className="flex items-center gap-1.5">
-                <CheckCircle2 className="h-4 w-4 text-success" />
-                Export your preparation records anytime
-              </span>
-            </div>
+          </div>
+          <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row">
+            <Link
+              href="/onboarding"
+              className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-md bg-accent-terracotta px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-accent-terracotta-hover"
+            >
+              Start with onboarding <ArrowRight aria-hidden="true" className="h-4 w-4" />
+            </Link>
+            <Link
+              href="/roadmap"
+              className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-md border border-border-hairline bg-surface px-5 py-3 text-sm font-semibold text-ink-primary transition-colors hover:bg-surface-subtle"
+            >
+              <Map aria-hidden="true" className="h-4 w-4 text-accent-steel" />
+              Browse the roadmap
+            </Link>
           </div>
         </div>
       </div>

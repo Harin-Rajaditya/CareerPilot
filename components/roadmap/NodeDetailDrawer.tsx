@@ -9,7 +9,6 @@ import {
   BookOpen,
   ArrowRight,
   RotateCcw,
-  Sparkles,
   Plus,
 } from "lucide-react";
 import { DerivedRoadmapNode, DerivedRoadmap, DerivedSkill, PreparationTask } from "@/types";
@@ -451,8 +450,7 @@ export function NodeDetailDrawer({
             </div>
           ) : node.isInProgress ? (
             <div className="w-full flex items-center justify-between gap-3">
-              <span className="text-xs font-medium text-ink-muted flex items-center gap-1.5">
-                <Sparkles className="h-3.5 w-3.5 text-accent-steel" />
+              <span className="text-xs font-medium text-ink-muted">
                 In Progress
               </span>
               <button

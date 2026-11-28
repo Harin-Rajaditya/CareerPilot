@@ -42,9 +42,9 @@ export function RoadmapEmptyState({
     <section className="border-y border-border-hairline bg-surface px-5 py-10 sm:px-8 sm:py-14" data-testid="roadmap-empty">
       <Compass className="mx-auto h-7 w-7 text-accent-steel" aria-hidden="true" />
       <p className="mt-3 text-center font-micro text-ink-muted">PERSONALIZED LEARNING JOURNEY</p>
-      <h2 className="mt-2 text-center font-display text-2xl font-bold tracking-[-0.025em] text-ink-primary sm:text-3xl">
+      <h1 className="mt-2 text-center font-display text-2xl font-bold tracking-[-0.025em] text-ink-primary sm:text-3xl">
         Your roadmap starts with a career goal
-      </h2>
+      </h1>
       <p className="mx-auto mt-3 max-w-lg text-center text-sm leading-relaxed text-ink-secondary">
         Choose a target role to load the relevant preparation milestones and track your progress through them.
       </p>

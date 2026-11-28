@@ -1,256 +1,226 @@
-import React, { useState } from "react";
+"use client";
+
+import React, { useMemo, useState } from "react";
 import {
   History,
   CheckCircle2,
   Map as MapIcon,
   CheckSquare,
-  Sparkles,
+  Layers,
   Calendar,
-  Filter,
   Award,
 } from "lucide-react";
 import { ActivityRecord } from "@/types";
+
+type ActivityCategoryFilter = "all" | "roadmap" | "tasks" | "skills" | "achievements";
 
 interface ActivityHistoryProps {
   activityHistory: ActivityRecord[];
 }
 
-export function ActivityHistory({
-  activityHistory,
-}: ActivityHistoryProps): React.JSX.Element {
-  const [categoryFilter, setCategoryFilter] = useState<"all" | "roadmap" | "tasks" | "skills">("all");
+const CATEGORY_OPTIONS: { label: string; value: ActivityCategoryFilter }[] = [
+  { label: "All", value: "all" },
+  { label: "Roadmap", value: "roadmap" },
+  { label: "Tasks", value: "tasks" },
+  { label: "Skills", value: "skills" },
+  { label: "Achievements", value: "achievements" },
+];
+
+export function ActivityHistory({ activityHistory }: ActivityHistoryProps): React.JSX.Element {
+  const [categoryFilter, setCategoryFilter] = useState<ActivityCategoryFilter>("all");
   const [timeFilter, setTimeFilter] = useState<7 | 30 | "all">(30);
+  const [visibleLimit, setVisibleLimit] = useState<number>(20);
 
-  // Filter activities
-  const now = new Date();
-  const dayMs = 24 * 60 * 60 * 1000;
+  const handleCategoryChange = (val: ActivityCategoryFilter) => {
+    setCategoryFilter(val);
+    setVisibleLimit(20);
+  };
 
-  const filtered = (activityHistory || []).filter((act) => {
-    // Category match
-    if (categoryFilter === "roadmap") {
-      if (!act.type.startsWith("roadmap")) return false;
-    } else if (categoryFilter === "tasks") {
-      if (!act.type.startsWith("task")) return false;
-    } else if (categoryFilter === "skills") {
-      if (!act.type.startsWith("skill")) return false;
+  const handleTimeChange = (val: 7 | 30 | "all") => {
+    setTimeFilter(val);
+    setVisibleLimit(20);
+  };
+
+  const { groups, totalFilteredCount } = useMemo(() => {
+    const now = new Date();
+    const dayMs = 24 * 60 * 60 * 1000;
+
+    const filtered = (activityHistory || []).filter((activity) => {
+      if (categoryFilter !== "all") {
+        const prefix = categoryFilter === "achievements" ? "achievement"
+          : categoryFilter === "roadmap" ? "roadmap"
+            : categoryFilter === "tasks" ? "task" : "skill";
+        if (!activity.type.startsWith(prefix)) return false;
+      }
+
+      if (timeFilter !== "all") {
+        const dateValue = activity.timestamp || activity.createdAt;
+        if (!dateValue) return false;
+        const dateTime = new Date(dateValue).getTime();
+        if (Number.isNaN(dateTime) || now.getTime() - dateTime > timeFilter * dayMs) return false;
+      }
+
+      return true;
+    });
+
+    filtered.sort((a, b) => {
+      const aTime = new Date(a.timestamp || a.createdAt).getTime();
+      const bTime = new Date(b.timestamp || b.createdAt).getTime();
+      return bTime - aTime;
+    });
+
+    const totalFiltered = filtered.length;
+    const paginated = filtered.slice(0, visibleLimit);
+
+    const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    const yesterday = new Date(today);
+    yesterday.setDate(yesterday.getDate() - 1);
+    const keyFor = (date: Date) =>
+      date.getFullYear() + "-" + String(date.getMonth() + 1).padStart(2, "0") + "-" + String(date.getDate()).padStart(2, "0");
+    const todayKey = keyFor(today);
+    const yesterdayKey = keyFor(yesterday);
+
+    const groupMap = new Map<string, ActivityRecord[]>();
+    for (const activity of paginated) {
+      const parsed = new Date(activity.timestamp || activity.createdAt);
+      if (Number.isNaN(parsed.getTime())) continue;
+      const key = keyFor(parsed);
+      const label = key === todayKey
+        ? "Today"
+        : key === yesterdayKey
+          ? "Yesterday"
+          : parsed.toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" });
+
+      if (!groupMap.has(label)) groupMap.set(label, []);
+      groupMap.get(label)!.push(activity);
     }
 
-    // Time filter
-    if (timeFilter !== "all") {
-      const actDateStr = act.timestamp || act.createdAt;
-      if (!actDateStr) return false;
-      const actTime = new Date(actDateStr).getTime();
-      if (Number.isNaN(actTime)) return false;
-      if (now.getTime() - actTime > timeFilter * dayMs) return false;
-    }
+    return { groups: groupMap, totalFilteredCount: totalFiltered };
+  }, [activityHistory, categoryFilter, timeFilter, visibleLimit]);
 
-    return true;
-  });
-
-  // Sort descending by date
-  filtered.sort((a, b) => {
-    const timeA = new Date(a.timestamp || a.createdAt).getTime();
-    const timeB = new Date(b.timestamp || b.createdAt).getTime();
-    return timeB - timeA;
-  });
-
-  // Group by relative day: "Today", "Yesterday", or formatted date
-  const todayStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(
-    now.getDate()
-  ).padStart(2, "0")}`;
-
-  const yesterdayDate = new Date(now.getTime() - dayMs);
-  const yesterdayStr = `${yesterdayDate.getFullYear()}-${String(
-    yesterdayDate.getMonth() + 1
-  ).padStart(2, "0")}-${String(yesterdayDate.getDate()).padStart(2, "0")}`;
-
-  const grouped = new Map<string, ActivityRecord[]>();
-
-  for (const act of filtered) {
-    const actDate = new Date(act.timestamp || act.createdAt);
-    if (Number.isNaN(actDate.getTime())) continue;
-
-    const dateKey = `${actDate.getFullYear()}-${String(actDate.getMonth() + 1).padStart(2, "0")}-${String(
-      actDate.getDate()
-    ).padStart(2, "0")}`;
-
-    let label = dateKey;
-    if (dateKey === todayStr) label = "Today";
-    else if (dateKey === yesterdayStr) label = "Yesterday";
-    else {
-      label = actDate.toLocaleDateString(undefined, {
-        month: "short",
-        day: "numeric",
-        year: "numeric",
-      });
-    }
-
-    if (!grouped.has(label)) {
-      grouped.set(label, []);
-    }
-    grouped.get(label)!.push(act);
-  }
+  const eventCount = Array.from(groups.values()).reduce((sum, items) => sum + items.length, 0);
 
   return (
-    <div
-      data-testid="activity-history"
-      className="rounded-3xl border border-border bg-surface p-6 shadow-xs space-y-6"
-    >
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-4 border-b border-border">
+    <section data-testid="activity-history" className="space-y-4 border-y border-border-hairline bg-surface py-5">
+      <div className="flex flex-col gap-3 px-4 sm:flex-row sm:items-end sm:justify-between sm:px-5">
         <div>
-          <div className="flex items-center gap-2">
-            <h2 className="text-lg font-bold text-text-darkest">
-              Activity History
-            </h2>
-            <span className="rounded-full bg-accent-muted px-2 py-0.5 text-[11px] font-semibold text-accent">
-              Audit Trail
-            </span>
-          </div>
-          <p className="text-xs text-text-secondary mt-0.5">
-            Verified chronological log of completed tasks, curriculum nodes, and skill evaluations.
+          <p className="font-micro text-ink-muted">RECORDED EVENTS</p>
+          <h2 className="mt-1 font-display text-xl font-semibold text-ink-primary">Activity history</h2>
+          <p className="mt-1 text-xs leading-relaxed text-ink-secondary">
+            Chronological records from roadmap, task, skill and achievement activity.
           </p>
         </div>
+        <span className="text-xs tabular-nums text-ink-muted">{eventCount} events shown</span>
+      </div>
 
-        {/* Dual Filters */}
-        <div className="flex flex-wrap items-center gap-2">
-          {/* Category Filter */}
-          <div className="flex items-center rounded-xl bg-surface-secondary p-1 border border-border">
-            {(
-              [
-                { label: "All", value: "all" },
-                { label: "Roadmap", value: "roadmap" },
-                { label: "Tasks", value: "tasks" },
-                { label: "Skills", value: "skills" },
-              ] as const
-            ).map((c) => (
+      <div className="flex flex-col gap-3 px-4 sm:flex-row sm:items-center sm:justify-between sm:px-5">
+        <div className="flex min-w-0 gap-4 overflow-x-auto overflow-y-hidden border-b border-border-hairline" role="group" aria-label="Filter activity category">
+          {CATEGORY_OPTIONS.map((option) => {
+            const active = categoryFilter === option.value;
+            return (
               <button
-                key={c.value}
-                onClick={() => setCategoryFilter(c.value)}
-                className={`rounded-lg px-2.5 py-1 text-xs font-semibold transition-all ${
-                  categoryFilter === c.value
-                    ? "bg-surface text-accent shadow-xs"
-                    : "text-text-muted hover:text-text-darkest"
-                }`}
+                key={option.value}
+                type="button"
+                onClick={() => handleCategoryChange(option.value)}
+                aria-pressed={active}
+                className={"-mb-px min-h-11 shrink-0 border-b-2 px-0.5 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink-primary sm:min-h-10 " + (active
+                  ? "border-ink-primary text-ink-primary"
+                  : "border-transparent text-ink-muted hover:text-ink-primary")}
               >
-                {c.label}
+                {option.label}
               </button>
-            ))}
-          </div>
+            );
+          })}
+        </div>
 
-          {/* Time Filter */}
-          <div className="flex items-center rounded-xl bg-surface-secondary p-1 border border-border">
-            {(
-              [
-                { label: "7d", value: 7 },
-                { label: "30d", value: 30 },
-                { label: "All", value: "all" },
-              ] as const
-            ).map((t) => (
+        <div className="flex shrink-0 gap-3 border-b border-border-hairline" role="group" aria-label="Filter activity period">
+          {([
+            { label: "7 days", value: 7 as const },
+            { label: "30 days", value: 30 as const },
+            { label: "All time", value: "all" as const },
+          ]).map((option) => {
+            const active = timeFilter === option.value;
+            return (
               <button
-                key={t.label}
-                onClick={() => setTimeFilter(t.value)}
-                className={`rounded-lg px-2 py-1 text-xs font-semibold transition-all ${
-                  timeFilter === t.value
-                    ? "bg-surface text-accent shadow-xs"
-                    : "text-text-muted hover:text-text-darkest"
-                }`}
+                key={option.label}
+                type="button"
+                onClick={() => handleTimeChange(option.value)}
+                aria-pressed={active}
+                className={"-mb-px min-h-11 border-b-2 px-0.5 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink-primary sm:min-h-10 " + (active
+                  ? "border-accent-steel text-accent-steel"
+                  : "border-transparent text-ink-muted hover:text-ink-primary")}
               >
-                {t.label}
+                {option.label}
               </button>
-            ))}
-          </div>
+            );
+          })}
         </div>
       </div>
 
-      {grouped.size === 0 ? (
-        <div className="flex flex-col items-center justify-center p-8 rounded-2xl border border-dashed border-border text-center">
-          <History className="h-8 w-8 text-text-muted mb-2" />
-          <h4 className="text-sm font-bold text-text-darkest">No Activities Found</h4>
-          <p className="text-xs text-text-secondary max-w-sm mt-1">
-            No events match your current filter selection. Complete roadmap nodes or tasks to log actions.
-          </p>
+      {groups.size === 0 ? (
+        <div className="mx-4 border-y border-dashed border-border-hairline px-4 py-8 text-center sm:mx-5">
+          <History className="mx-auto h-6 w-6 text-ink-muted" aria-hidden="true"/>
+          <h3 className="mt-2 text-sm font-semibold text-ink-primary">No activity in this view</h3>
+          <p className="mt-1 text-xs leading-relaxed text-ink-secondary">Try another category or time period. Meaningful actions appear here as you prepare.</p>
         </div>
       ) : (
-        <div className="space-y-6">
-          {Array.from(grouped.entries()).map(([dayLabel, items]) => (
-            <div key={dayLabel} className="space-y-2.5">
+        <div className="space-y-5 px-4 sm:px-5">
+          {Array.from(groups.entries()).map(([dayLabel, items]) => (
+            <div key={dayLabel} className="space-y-2">
               <div className="flex items-center gap-2">
-                <Calendar className="h-3.5 w-3.5 text-accent" />
-                <span className="text-xs font-extrabold uppercase tracking-wider text-text-darkest">
-                  {dayLabel}
-                </span>
-                <div className="flex-1 border-b border-border-light" />
+                <Calendar className="h-3.5 w-3.5 text-ink-muted" aria-hidden="true"/>
+                <h3 className="font-micro text-ink-muted">{dayLabel}</h3>
+                <div className="h-px flex-1 bg-border-hairline"/>
+                <span className="text-[10px] tabular-nums text-ink-muted">{items.length}</span>
               </div>
 
-              <div className="space-y-2 pl-4 border-l-2 border-border-light ml-1.5">
-                {items.map((act) => {
-                  let Icon = CheckCircle2;
-                  let iconColor = "text-success";
-                  let badge = "Action";
-
-                  if (act.type.startsWith("roadmap")) {
-                    Icon = MapIcon;
-                    iconColor = "text-accent";
-                    badge = "Roadmap";
-                  } else if (act.type.startsWith("task")) {
-                    Icon = CheckSquare;
-                    iconColor = "text-info";
-                    badge = "Task";
-                  } else if (act.type.startsWith("skill")) {
-                    Icon = Sparkles;
-                    iconColor = "text-warning";
-                    badge = "Skill";
-                  } else if (act.type.startsWith("achievement")) {
-                    Icon = Award;
-                    iconColor = "text-purple-600";
-                    badge = "Achievement";
-                  }
-
-                  const timeStr = act.timestamp || act.createdAt;
-                  const timeFormatted = timeStr
-                    ? new Date(timeStr).toLocaleTimeString(undefined, {
-                        hour: "2-digit",
-                        minute: "2-digit",
-                      })
+              <div className="divide-y divide-border-hairline border-y border-border-hairline">
+                {items.map((activity) => {
+                  const type = activity.type;
+                  const isRoadmap = type.startsWith("roadmap");
+                  const isTask = type.startsWith("task");
+                  const isSkill = type.startsWith("skill");
+                  const isAchievement = type.startsWith("achievement");
+                  const Icon = isRoadmap ? MapIcon : isTask ? CheckSquare : isSkill ? Layers : isAchievement ? Award : CheckCircle2;
+                  const tone = isRoadmap ? "text-accent-steel" : isTask ? "text-ink-secondary" : isSkill ? "text-accent-terracotta" : isAchievement ? "text-accent-sage" : "text-ink-muted";
+                  const categoryLabel = isRoadmap ? "Roadmap" : isTask ? "Task" : isSkill ? "Skill" : isAchievement ? "Achievement" : "Activity";
+                  const dateValue = activity.timestamp || activity.createdAt;
+                  const timeLabel = dateValue
+                    ? new Date(dateValue).toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit" })
                     : "";
 
                   return (
-                    <div
-                      key={act.id}
-                      className="flex items-center justify-between p-3 rounded-xl border border-border-light bg-surface hover:border-border transition-colors text-xs"
-                    >
-                      <div className="flex items-center gap-2.5">
-                        <Icon className={`h-4 w-4 shrink-0 ${iconColor}`} />
-                        <div>
-                          <span className="font-semibold text-text-darkest">
-                            {act.title || act.type.replace(/_/g, " ")}
-                          </span>
-                          {act.description && (
-                            <p className="text-[11px] text-text-secondary mt-0.5">
-                              {act.description}
-                            </p>
-                          )}
+                    <article key={activity.id} data-testid={"activity-row-" + activity.id} className="flex flex-col gap-2 py-3 sm:flex-row sm:items-center sm:justify-between">
+                      <div className="flex min-w-0 items-start gap-2.5">
+                        <Icon className={"mt-0.5 h-4 w-4 shrink-0 " + tone} aria-hidden="true"/>
+                        <div className="min-w-0">
+                          <h4 className="text-xs font-semibold leading-relaxed text-ink-primary">{activity.title || type.replace(/_/g, " ")}</h4>
+                          {activity.description && <p className="mt-0.5 text-[11px] leading-relaxed text-ink-secondary">{activity.description}</p>}
                         </div>
                       </div>
-
-                      <div className="flex items-center gap-2 shrink-0">
-                        <span className="rounded-md bg-surface-secondary px-2 py-0.5 text-[10px] font-semibold text-text-muted">
-                          {badge}
-                        </span>
-                        {timeFormatted && (
-                          <span className="text-[10px] text-text-muted font-mono">
-                            {timeFormatted}
-                          </span>
-                        )}
+                      <div className="flex items-center gap-2 pl-6 sm:shrink-0 sm:pl-0">
+                        <span className={"font-micro " + tone}>{categoryLabel}</span>
+                        {timeLabel && <time className="text-[10px] tabular-nums text-ink-muted">{timeLabel}</time>}
                       </div>
-                    </div>
+                    </article>
                   );
                 })}
               </div>
             </div>
           ))}
+          {totalFilteredCount > visibleLimit && (
+            <div className="pt-2 text-center">
+              <button
+                type="button"
+                onClick={() => setVisibleLimit((prev) => prev + 20)}
+                className="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-md border border-border-hairline bg-surface px-4 py-2 text-xs font-semibold text-ink-primary hover:bg-surface-subtle transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink-primary"
+              >
+                Show more ({totalFilteredCount - visibleLimit} remaining)
+              </button>
+            </div>
+          )}
         </div>
       )}
-    </div>
+    </section>
   );
 }

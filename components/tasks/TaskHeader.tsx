@@ -13,7 +13,7 @@ export function TaskHeader({
   totalTasksCount,
 }: TaskHeaderProps): React.JSX.Element {
   return (
-    <header className="flex flex-col gap-4 border-b border-border-hairline pb-6 sm:flex-row sm:items-end sm:justify-between" data-testid="tasks-header">
+    <header className="flex flex-col gap-5 border-b border-border-hairline pb-6 sm:flex-row sm:items-end sm:justify-between sm:gap-4" data-testid="tasks-header">
       <div className="min-w-0">
         <p className="font-micro text-ink-muted">PREPARATION WORKSPACE</p>
         <h1 className="mt-2 font-display text-3xl font-bold tracking-[-0.025em] text-ink-primary sm:text-4xl">
@@ -37,7 +37,7 @@ export function TaskHeader({
         type="button"
         id="header-add-task-btn"
         onClick={onOpenCreateModal}
-        className="inline-flex min-h-10 shrink-0 items-center justify-center gap-2 self-start rounded-md bg-accent-terracotta px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-accent-terracotta-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink-primary focus-visible:ring-offset-2 sm:self-auto"
+        className="mt-1 inline-flex min-h-10 shrink-0 items-center justify-center gap-2 self-start rounded-md bg-accent-terracotta px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-accent-terracotta-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink-primary focus-visible:ring-offset-2 sm:mt-0 sm:self-auto"
       >
         <Plus className="h-4 w-4" aria-hidden="true" />
         Add task
