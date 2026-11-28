@@ -7,7 +7,7 @@ CareerPilot is a browser-based career preparation and placement-readiness worksp
 ## Project Links
 
 - **GitHub repository:** https://github.com/Harin-Rajaditya/CareerPilot
-- **Live demo:** Deployment in progress; the permanent URL will be added after production verification.
+- **Live demo:** https://careerpilot-clinixsafe.vercel.app
 
 ---
 
